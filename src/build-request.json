@@ -1,0 +1,146 @@
+{
+  "kind": "build_request",
+  "title": "Fix non-login module entries and add multi-item Sales Orders",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-15",
+      "text": "Make department selection mandatory during first-time Profile Setup so users are assigned a department role before accessing department modules (remove the current optional department flow).",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1",
+          "msg-2",
+          "msg-4"
+        ],
+        "quotes": [
+          "eNTRY NOT HAPPENING",
+          "aLL OTHER THAN LOGIN AND IN SALES ORDER GIVE OPTION TO ADD OTHER ITEM IN ONE SALES ORDER",
+          "yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Profile setup cannot be completed unless both Name and Department are provided.",
+        "After saving the profile, the app routes into the main app and department module actions are no longer blocked due to missing department role.",
+        "If a user attempts to navigate to a module without the required role, the UI clearly indicates insufficient permissions (English user-facing text)."
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "text": "Implement backend Sales Order creation and retrieval APIs so Sales Orders are actually persisted (no more frontend-only console logging), including support for multiple line items within a single Sales Order.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-4"
+        ],
+        "quotes": [
+          "aLL OTHER THAN LOGIN AND IN SALES ORDER GIVE OPTION TO ADD OTHER ITEM IN ONE SALES ORDER",
+          "yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend exposes a method to create a Sales Order with: customer name, delivery date, and an array of line items (at minimum: item details/name and quantity per line).",
+        "Backend generates a unique Sales Order Number for each new Sales Order.",
+        "Backend exposes methods to list Sales Orders and fetch a Sales Order by id (or sales order number) including its line items.",
+        "Sales Order create/list/get methods enforce RBAC for Sales role (Admin allowed).",
+        "Sales Order create actions write an Audit Log record capturing the creation event and key fields changed."
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "text": "Update the Sales Order Create screen to support adding multiple items (“Add other item”) in a single Sales Order and submit the form using the backend Sales Order creation API via React Query.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-2",
+          "msg-4"
+        ],
+        "quotes": [
+          "aLL OTHER THAN LOGIN AND IN SALES ORDER GIVE OPTION TO ADD OTHER ITEM IN ONE SALES ORDER",
+          "yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The Sales Order form supports adding/removing multiple line items (each line item has item details and quantity).",
+        "The form validates that at least one line item exists and each line item has required values before submission.",
+        "On successful creation, the user is redirected to either the Sales Orders list or the Sales Order detail page, and a success message is shown in English.",
+        "On failure (including backend trap/unauthorized), the UI shows an actionable error message in English."
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "text": "Wire the Sales Orders Dashboard and Sales Order Detail screens to real backend data (list, view details), replacing placeholder “No sales orders yet” and placeholder detail content.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1",
+          "msg-4"
+        ],
+        "quotes": [
+          "eNTRY NOT HAPPENING",
+          "yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Sales Orders dashboard displays a table/list of persisted Sales Orders from the backend (including Sales Order Number, customer, created date, status).",
+        "Clicking an order navigates to a detail view that shows header info and the full line-item list.",
+        "Dashboard supports basic empty/loading states (English text) without placeholder-only content."
+      ]
+    },
+    {
+      "id": "REQ-19",
+      "text": "Fix “entry not happening” across non-login modules by ensuring that any existing module action screens actually call backend methods and persist records (instead of placeholder UI), and that backend provides the minimal missing APIs required for those actions.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1",
+          "msg-4"
+        ],
+        "quotes": [
+          "eNTRY NOT HAPPENING",
+          "yes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Any screen that presents an “add/create/submit/issue/upload” action must perform a real backend mutation and reflect the result in the UI (no console-only TODO flows).",
+        "Where a module page is currently placeholder-only but is part of core workflow (e.g., Purchase Requests, Purchase Orders, Production Plans, Issue Material), implement a minimal persist-and-list flow so users can create at least one record type per module and see it listed afterward.",
+        "All newly added backend mutations enforce RBAC by department role (Admin allowed) and write Audit Log entries for create/submit/approve-type actions.",
+        "React Query cache invalidation is implemented so lists refresh after successful mutations."
+      ]
+    },
+    {
+      "id": "REQ-20",
+      "text": "Standardize frontend error handling for backend traps/unauthorized responses so users get clear English feedback when an action is blocked by role/permissions or validation, instead of silent failures that feel like “entry not happening.”",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "eNTRY NOT HAPPENING"
+        ]
+      },
+      "acceptanceCriteria": [
+        "All major mutations used by department modules display errors in the UI when the backend rejects an action (e.g., unauthorized, maker-checker violation, not found).",
+        "Error messages are user-readable (English) and do not expose raw stack traces.",
+        "At least one blocked action scenario can be reproduced and shows a clear permission message (e.g., “You do not have access to Store actions. Contact an Admin to change your department.”)."
+      ]
+    }
+  ],
+  "constraints": [
+    "Backend must remain a single Motoko actor in backend/main.mo (no additional backend services).",
+    "Do not edit files under frontend/src/components/ui (compose existing shadcn components instead).",
+    "Do not edit immutable frontend paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx.",
+    "Use English for all user-facing UI text."
+  ],
+  "nonGoals": [
+    "Do not introduce third-party authentication providers (Internet Identity only).",
+    "Do not add external databases or non-IC storage services.",
+    "Do not implement real-time WebSocket updates (polling/React Query invalidation only)."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

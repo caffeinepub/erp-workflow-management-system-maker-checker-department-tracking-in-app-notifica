@@ -1,0 +1,139 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-13T19:41:53.110Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 6,
+    "implemented": 5,
+    "items": [
+      {
+        "id": "REQ-15",
+        "summary": "Make department selection mandatory during first-time Profile Setup so users are assigned a department role before accessing department modules (remove the current optional department flow).",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/auth/ProfileSetupModal.tsx",
+          "frontend/src/components/auth/AccessDeniedScreen.tsx",
+          "frontend/src/components/auth/RequireDepartmentRole.tsx",
+          "frontend/src/App.tsx",
+          "frontend/src/components/layout/SideNav.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/auth/ProfileSetupModal.tsx",
+          "frontend/src/components/auth/AccessDeniedScreen.tsx",
+          "frontend/src/components/auth/RequireDepartmentRole.tsx",
+          "frontend/src/App.tsx"
+        ]
+      },
+      {
+        "id": "REQ-16",
+        "summary": "Implement backend Sales Order creation and retrieval APIs so Sales Orders are actually persisted (no more frontend-only console logging), including support for multiple line items within a single Sales Order.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-17",
+        "summary": "Update the Sales Order Create screen to support adding multiple items (“Add other item”) in a single Sales Order and submit the form using the backend Sales Order creation API via React Query.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/sales/SalesOrderCreatePage.tsx",
+          "frontend/src/utils/backendErrorMessage.ts",
+          "frontend/src/components/feedback/InlineMessage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/sales/SalesOrderCreatePage.tsx",
+          "frontend/src/utils/backendErrorMessage.ts",
+          "frontend/src/components/feedback/InlineMessage.tsx"
+        ]
+      },
+      {
+        "id": "REQ-18",
+        "summary": "Wire the Sales Orders Dashboard and Sales Order Detail screens to real backend data (list, view details), replacing placeholder “No sales orders yet” and placeholder detail content.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
+          "frontend/src/pages/sales/SalesOrderDetailPage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
+          "frontend/src/pages/sales/SalesOrderDetailPage.tsx"
+        ]
+      },
+      {
+        "id": "REQ-19",
+        "summary": "Fix “entry not happening” across non-login modules by ensuring that any existing module action screens actually call backend methods and persist records (instead of placeholder UI), and that backend provides the minimal missing APIs required for those actions.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/bom/BomDashboardPage.tsx",
+          "frontend/src/pages/drawing/DrawingQueuePage.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/bom/BomDashboardPage.tsx",
+          "frontend/src/pages/drawing/DrawingQueuePage.tsx"
+        ]
+      },
+      {
+        "id": "REQ-20",
+        "summary": "Standardize frontend error handling for backend traps/unauthorized responses so users get clear English feedback when an action is blocked by role/permissions or validation, instead of silent failures that feel like “entry not happening.”",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/utils/backendErrorMessage.ts",
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/store/StockItemsPage.tsx",
+          "frontend/src/pages/sales/SalesOrderCreatePage.tsx",
+          "frontend/src/components/auth/AccessDeniedScreen.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/utils/backendErrorMessage.ts",
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/store/StockItemsPage.tsx",
+          "frontend/src/pages/sales/SalesOrderCreatePage.tsx",
+          "frontend/src/components/auth/AccessDeniedScreen.tsx"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "build-request.json",
+    "build-template/README.md",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/App.tsx",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/auth/AccessDeniedScreen.tsx",
+    "frontend/src/components/auth/ProfileSetupModal.tsx",
+    "frontend/src/components/auth/RequireDepartmentRole.tsx",
+    "frontend/src/components/feedback/InlineMessage.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/pages/bom/BomDashboardPage.tsx",
+    "frontend/src/pages/drawing/DrawingQueuePage.tsx",
+    "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
+    "frontend/src/pages/sales/SalesOrderCreatePage.tsx",
+    "frontend/src/pages/sales/SalesOrderDetailPage.tsx",
+    "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
+    "frontend/src/pages/store/StockItemsPage.tsx",
+    "frontend/src/utils/backendErrorMessage.ts",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

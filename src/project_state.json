@@ -1,0 +1,253 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 5,
+  "summary": "Web-based ERP workflow management system for end-to-end Sales Order lifecycle tracking across departments (Sales, Drawing, BOM, Store, Purchase, Production) with role-based access, Maker-Checker approvals, real-time status visibility, audit trail/history, in-app notifications (no email), dashboards, and reporting.",
+  "architectural_notes": [
+    "Notifications are in-app only; email notifications are explicitly excluded.",
+    "System requires role-based access control and maker-checker approvals with complete audit trail.",
+    "Design as modular API-based web application with relational data model and secure authentication (JWT/OAuth)."
+  ],
+  "known_issues": [
+    "Non-login module entries/actions are not being recorded/accepted (\"ENTRY NOT HAPPENING\" reported for all modules other than login)."
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-implement-internet-identity-login-and-an-internal-user-role-management-system-supporting-roles-admin-sales-drawing-store-purchase-production-with-role-based-access-control-rbac-enforced-across-all-screens-and-backend-methods",
+      "title": "Implement Internet Identity login and an internal user/role management system supporting roles: Admin, Sales, Drawing, Store, Purchase, Production, with role-based access control (RBAC) enforced across all screens and backend methods.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-maker-checker-approval-workflow-for-critical-transactions-across-modules-including-a-standardized-record-status-model-at-minimum-draft-submitted-approved-rejected-and-tracking-of-maker-and-checker-principals-and-timestamps",
+      "title": "Add a Maker-Checker approval workflow for critical transactions across modules, including a standardized record status model (at minimum: Draft, Submitted, Approved, Rejected) and tracking of maker and checker principals and timestamps.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-system-wide-activity-audit-log-capturing-who-did-what-and-when-create-update-submit-approve-reject-and-key-field-changes-for-all-major-entities-and-provide-an-admin-ui-to-filter-and-view-the-log-by-date-range-entity-type-entity-id-and-actor",
+      "title": "Create a system-wide Activity/Audit Log capturing who did what and when (create/update/submit/approve/reject and key field changes) for all major entities, and provide an Admin UI to filter and view the log by date range, entity type, entity ID, and actor.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-the-sales-module-create-sales-orders-with-auto-generated-unique-sales-order-numbers-capture-customer-details-item-details-quantity-and-delivery-date-include-sales-order-status-tracking-and-a-sales-dashboard-list-with-filters-by-status-and-search-by-so-number",
+      "title": "Implement the Sales module: create Sales Orders with auto-generated unique Sales Order Numbers, capture customer details, item details, quantity, and delivery date; include Sales Order status tracking and a Sales dashboard list with filters by status and search by SO number.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-the-drawing-module-approved-submitted-sales-orders-appear-in-the-drawing-department-queue-allow-uploading-one-or-multiple-drawings-linked-to-a-sales-order-with-version-control-drawing-status-pending-approved-revised-and-history-of-revisions",
+      "title": "Implement the Drawing module: approved/submitted Sales Orders appear in the Drawing department queue; allow uploading one or multiple drawings linked to a Sales Order with version control, drawing status (Pending/Approved/Revised), and history of revisions.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-the-bom-module-create-a-bill-of-materials-against-a-sales-order-link-bom-items-to-drawings-maintain-bom-revision-history-and-enforce-maker-checker-approval-workflow-for-bom-submissions",
+      "title": "Implement the BOM module: create a Bill of Materials against a Sales Order, link BOM items to drawings, maintain BOM revision history, and enforce maker-checker approval workflow for BOM submissions.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-the-store-module-manage-stock-items-and-stock-ledger-compare-available-stock-vs-required-stock-per-approved-bom-allow-issuing-material-against-a-sales-order-automatically-create-a-purchase-request-for-any-shortages",
+      "title": "Implement the Store module: manage stock items and stock ledger; compare available stock vs required stock per approved BOM; allow issuing material against a Sales Order; automatically create a Purchase Request for any shortages.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-the-purchase-module-display-incoming-purchase-requests-allow-creating-purchase-orders-linked-to-sales-orders-manage-suppliers-and-track-po-status-ordered-received-pending-including-partial-receiving-updates",
+      "title": "Implement the Purchase module: display incoming Purchase Requests; allow creating Purchase Orders linked to Sales Orders; manage suppliers; and track PO status (Ordered/Received/Pending) including partial receiving updates.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-the-production-module-create-production-planning-records-linked-to-sales-orders-and-relevant-pos-track-production-stages-and-progress-percentage-and-automatically-update-sales-order-status-based-on-production-milestones",
+      "title": "Implement the Production module: create production planning records linked to Sales Orders (and relevant POs), track production stages and progress percentage, and automatically update Sales Order status based on production milestones.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-an-in-app-notification-system-no-email-that-notifies-relevant-roles-users-of-key-events-submissions-awaiting-approval-approvals-rejections-purchase-requests-created-pos-status-changes-and-production-milestone-updates-include-a-notifications-panel-with-read-unread-state",
+      "title": "Add an in-app notification system (no email) that notifies relevant roles/users of key events: submissions awaiting approval, approvals/rejections, purchase requests created, POs status changes, and production milestone updates; include a notifications panel with read/unread state.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-provide-cross-department-dashboards-for-real-time-status-visibility-using-polling-based-refresh-1-sales-order-lifecycle-status-overview-2-department-wise-pending-tasks-and-3-material-shortage-alerts",
+      "title": "Provide cross-department dashboards for real-time status visibility using polling-based refresh: (1) Sales Order lifecycle status overview, (2) department-wise pending tasks, and (3) material shortage alerts.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-reporting-screens-with-export-ready-tables-for-sales-order-tracking-department-wise-pending-material-consumption-bom-vs-actual-issued-po-tracking-and-production-progress",
+      "title": "Implement reporting screens with export-ready tables for: Sales Order tracking, department-wise pending, material consumption (BOM vs actual issued), PO tracking, and production progress.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-a-coherent-consistent-ui-visual-theme-for-the-erp-app-colors-typography-spacing-layout-patterns-and-apply-it-across-navigation-dashboards-forms-and-tables-avoid-blue-purple-as-primary-theme-colors",
+      "title": "Create a coherent, consistent UI visual theme for the ERP app (colors, typography, spacing, layout patterns) and apply it across navigation, dashboards, forms, and tables; avoid blue/purple as primary theme colors.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-make-department-selection-mandatory-during-first-time-profile-setup-so-users-are-assigned-a-department-role-before-accessing-department-modules-remove-the-current-optional-department-flow",
+      "title": "Make department selection mandatory during first-time Profile Setup so users are assigned a department role before accessing department modules (remove the current optional department flow).",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-sales-order-create-screen-to-support-adding-multiple-items-add-other-item-in-a-single-sales-order-and-submit-the-form-using-the-backend-sales-order-creation-api-via-react-query",
+      "title": "Update the Sales Order Create screen to support adding multiple items (“Add other item”) in a single Sales Order and submit the form using the backend Sales Order creation API via React Query.",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-wire-the-sales-orders-dashboard-and-sales-order-detail-screens-to-real-backend-data-list-view-details-replacing-placeholder-no-sales-orders-yet-and-placeholder-detail-content",
+      "title": "Wire the Sales Orders Dashboard and Sales Order Detail screens to real backend data (list, view details), replacing placeholder “No sales orders yet” and placeholder detail content.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-entry-not-happening-across-non-login-modules-by-ensuring-that-any-existing-module-action-screens-actually-call-backend-methods-and-persist-records-instead-of-placeholder-ui-and-that-backend-provides-the-minimal-missing-apis-required-for-those-actions",
+      "title": "Fix “entry not happening” across non-login modules by ensuring that any existing module action screens actually call backend methods and persist records (instead of placeholder UI), and that backend provides the minimal missing APIs required for those actions.",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-standardize-frontend-error-handling-for-backend-traps-unauthorized-responses-so-users-get-clear-english-feedback-when-an-action-is-blocked-by-role-permissions-or-validation-instead-of-silent-failures-that-feel-like-entry-not-happening",
+      "title": "Standardize frontend error handling for backend traps/unauthorized responses so users get clear English feedback when an action is blocked by role/permissions or validation, instead of silent failures that feel like “entry not happening.”",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "User management: secure login, role-based access (Admin, Sales, Drawing, Store, Purchase, Production), activity logs",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Maker-Checker approval workflow for critical transactions across modules",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Sales module: create Sales Orders with auto-generated SO number, customer/item details, status tracking and dashboard",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Drawing module: auto-receive SO, upload multiple drawings linked to SO, version control and drawing status/history",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "BOM module: create BOM against SO, link BOM items to drawings, revision history and approval workflow",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Store module: material availability vs BOM, stock ledger/history, issue material against SO, auto-trigger Purchase Request for shortages",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Purchase module: receive Purchase Requests, create/link POs to SO, supplier management, PO status tracking (Ordered/Received/Pending)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Production module: production planning based on SO/PO, track stages and progress %, auto-update SO status",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "System-wide real-time status visibility, in-app notifications (no email), dashboards (SO status, dept pending tasks, shortage alerts), full audit trail (BOM vs actual usage)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Reporting: SO tracking, department-wise pending, material consumption, PO tracking, production progress",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Technical architecture: cloud-ready web app, relational DB, scalable modular API design, secure auth (JWT/OAuth)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-24",
+      "summary": "Define and implement the backend data model and stable persistence for all core entities (Users/Roles, Sales Orders, Drawings + versions, BOM + revisions, Stock + ledger, Purchase Requests, Purchase Orders, Production Plans, Notifications, Audit Log) within a single Motoko actor, exposing an API that supports the required workflows.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-25",
+      "summary": "Sales Order enhancement: allow adding multiple line items (and an 'Add other item' option) within a single Sales Order",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-27",
+      "summary": "Implement backend Sales Order creation and retrieval APIs so Sales Orders are actually persisted (no more frontend-only console logging), including support for multiple line items within a single Sales Order.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "ERP Workflow Management System (Maker-Checker, Department Tracking, In-App Notifications)",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

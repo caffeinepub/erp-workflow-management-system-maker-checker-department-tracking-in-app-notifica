@@ -1,2 +1,3 @@
-# erp-workflow-management-system-maker-checker-department-tracking-in-app-notifica
-Exported from Caffeine project: ERP Workflow Management System (Maker-Checker, Department Tracking, In-App Notifications)
+## 
+
+To run app build and run docker image: `docker build -t app . docker run -it --network host app`
