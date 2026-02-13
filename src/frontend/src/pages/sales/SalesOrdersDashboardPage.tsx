@@ -40,7 +40,6 @@ export default function SalesOrdersDashboardPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>SO Number</TableHead>
-                  <TableHead>Customer</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Items</TableHead>
                   <TableHead>Created At</TableHead>
@@ -51,7 +50,6 @@ export default function SalesOrdersDashboardPage() {
                 {salesOrders.map((order) => (
                   <TableRow key={order.id.toString()}>
                     <TableCell className="font-medium">{order.salesOrderNumber}</TableCell>
-                    <TableCell>{order.customerName}</TableCell>
                     <TableCell>
                       <RecordStatusBadge status={order.status} />
                     </TableCell>

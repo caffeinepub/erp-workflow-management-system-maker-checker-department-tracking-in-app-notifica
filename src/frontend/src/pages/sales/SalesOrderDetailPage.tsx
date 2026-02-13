@@ -71,10 +71,6 @@ export default function SalesOrderDetailPage() {
               <p className="text-base font-semibold">{order.salesOrderNumber}</p>
             </div>
             <div>
-              <p className="text-sm font-medium text-muted-foreground">Customer Name</p>
-              <p className="text-base font-semibold">{order.customerName}</p>
-            </div>
-            <div>
               <p className="text-sm font-medium text-muted-foreground">Created At</p>
               <p className="text-base">{new Date(Number(order.createdAt) / 1000000).toLocaleString()}</p>
             </div>

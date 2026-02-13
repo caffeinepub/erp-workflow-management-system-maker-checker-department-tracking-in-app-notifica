@@ -1,167 +1,43 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Fix mandatory department profile setup, multi-item Sales Orders, and standardized module error/permission handling",
+  "title": "Remove Client/Customer Name from Sales Order screens",
   "requirements": [
     {
-      "id": "REQ-15",
-      "summary": "Make Department mandatory in first-time Profile Setup and enforce clear role-based access messaging for protected modules.",
+      "id": "REQ-21",
+      "summary": "Remove Customer/Client Name from Sales Order create form and allow creation without providing a name.",
       "acceptanceCriteria": [
-        "Profile setup cannot be completed unless both Name and Department are provided.",
-        "After saving the profile, the app routes into the main app and department module actions are no longer blocked due to missing department role.",
-        "If a user attempts to navigate to a module without the required role, the UI clearly indicates insufficient permissions (English user-facing text)."
+        "On /sales/create, the form no longer renders a field labeled \"Customer Name\" (or \"Client Name\").",
+        "Submitting a new Sales Order no longer blocks on customer/client name validation (no \"Customer name is required\" error).",
+        "Sales Order creation still succeeds via the existing React Query mutation hook (useCreateSalesOrder) and redirects back to /sales on success.",
+        "All user-facing validation/error text related to this change remains in English."
       ],
       "file_operations": [
-        {
-          "path": "frontend/src/components/auth/ProfileSetupModal.tsx",
-          "operation": "modify",
-          "description": "Update Profile Setup to make Department required (remove optional copy/behavior), validate both name and department before allowing submit, and show clear English validation/mutation errors. Use the authorization component's profile setup guidance (getCallerUserProfile/saveCallerUserProfile) to prevent modal flash and ensure the profile is saved before entering the app. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/src/components/auth/AccessDeniedScreen.tsx",
-          "operation": "create",
-          "description": "Create an AccessDeniedScreen UI to display a clear English permissions message when a user navigates to a module they do not have access to (e.g., \"You do not have access to Store actions. Contact an Admin to change your department.\"). Use the authorization component's Access Control UI guidance for unauthorized screens. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/src/components/auth/RequireDepartmentRole.tsx",
-          "operation": "create",
-          "description": "Create a small route wrapper that checks the current user's department role (Admin allowed) and either renders children or AccessDeniedScreen with a role-specific English message. Use the authorization component concepts (RBAC + admin override) on the UI side. Verify the component's usage instructions before implementing."
-        },
-        {
-          "path": "frontend/src/App.tsx",
-          "operation": "modify",
-          "description": "Wire RequireDepartmentRole into protected module routes (Sales, Store, Purchase, Production, Drawing, BOM as appropriate) so direct navigation shows AccessDeniedScreen instead of silently failing or showing placeholder content."
-        },
-        {
-          "path": "frontend/src/components/layout/SideNav.tsx",
-          "operation": "modify",
-          "description": "Keep role-based nav filtering, and add a safe fallback behavior (e.g., explanatory tooltip/text near hidden sections or within module pages) so users understand why items may be unavailable (English)."
-        }
-      ]
-    },
-    {
-      "id": "REQ-17",
-      "summary": "Update Sales Order Create to support multiple line items and submit via React Query to backend createSalesOrder with success/failure UX.",
-      "acceptanceCriteria": [
-        "The Sales Order form supports adding/removing multiple line items (each line item has item details and quantity).",
-        "The form validates that at least one line item exists and each line item has required values before submission.",
-        "On successful creation, the user is redirected to either the Sales Orders list or the Sales Order detail page, and a success message is shown in English.",
-        "On failure (including backend trap/unauthorized), the UI shows an actionable error message in English."
-      ],
-      "file_operations": [
-        {
-          "path": "frontend/src/hooks/useQueries.ts",
-          "operation": "modify",
-          "description": "Add React Query hooks for Sales Orders: a createSalesOrder mutation and a getSalesOrders query wrapper (if not already present), including cache invalidation for the Sales Orders list after successful creation."
-        },
         {
           "path": "frontend/src/pages/sales/SalesOrderCreatePage.tsx",
           "operation": "modify",
-          "description": "Replace the console-only submit flow with a multi-line-item form (add/remove rows), client-side validation (at least one line item; required per-row values), and a React Query mutation calling the backend capability to create the Sales Order. On success, redirect to list or detail and show an English success message; on failure, show an actionable English error."
-        },
-        {
-          "path": "frontend/src/utils/backendErrorMessage.ts",
-          "operation": "create",
-          "description": "Add a shared helper to turn backend trap/unauthorized/validation errors into user-readable English messages (no raw stack traces) for use by module mutations."
-        },
-        {
-          "path": "frontend/src/components/feedback/InlineMessage.tsx",
-          "operation": "create",
-          "description": "Create a small reusable inline success/error message component (composed from existing shadcn/ui components; do not edit files under frontend/src/components/ui) to standardize feedback on create failures/success. Verify the component's usage instructions before implementing."
+          "description": "Remove the customer/client name state and input controls from the create form UI; remove the customer-name-required validation; ensure submission still calls useCreateSalesOrder and passes an empty string for customerName (since the backend function still expects the parameter), while preserving redirect to /sales on success and keeping all visible text in English."
         }
       ]
     },
     {
-      "id": "REQ-18",
-      "summary": "Wire Sales Orders Dashboard and Sales Order Detail to persisted backend data with loading/empty states.",
+      "id": "REQ-22",
+      "summary": "Remove Customer/Client Name from Sales Order list and detail views in the Sales module.",
       "acceptanceCriteria": [
-        "Sales Orders dashboard displays a table/list of persisted Sales Orders from the backend (including Sales Order Number, customer, created date, status).",
-        "Clicking an order navigates to a detail view that shows header info and the full line-item list.",
-        "Dashboard supports basic empty/loading states (English text) without placeholder-only content."
+        "On /sales (Sales Orders dashboard), the table no longer includes a \"Customer\" (or \"Client\") column and no customer/client name values are displayed in the list rows.",
+        "On /sales/$id (Sales Order detail), the \"Customer Name\" (or \"Client Name\") row/value is not displayed in the Order Information section.",
+        "No other Sales Order fields (SO number, status, created at/by, line items) are removed or broken by this change."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/hooks/useQueries.ts",
-          "operation": "modify",
-          "description": "Ensure there is a Sales Orders list query hook backed by the backend capability to retrieve Sales Orders; ensure query keys support refresh after creation."
-        },
-        {
           "path": "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
           "operation": "modify",
-          "description": "Replace placeholder \"No sales orders yet\" with a real list/table backed by the Sales Orders query, showing Sales Order Number, customer, created date, and status; include English loading and empty states; wire each row/item to navigate to the Sales Order detail route."
+          "description": "Remove the Customer/Client column from the Sales Orders table header and remove rendering of order.customerName in each row; keep all other columns (SO number, status, items, created at, actions) unchanged and functioning."
         },
         {
           "path": "frontend/src/pages/sales/SalesOrderDetailPage.tsx",
           "operation": "modify",
-          "description": "Fetch Sales Orders data (via query) and render real header information plus full line-item list for the requested order id; show English loading/not-found states and avoid placeholder-only content."
-        }
-      ]
-    },
-    {
-      "id": "REQ-19",
-      "summary": "Fix \"entry not happening\" by replacing placeholder-only submit/create actions with real backend mutations where backend capabilities already exist, and ensure UI reflects results with React Query refresh.",
-      "acceptanceCriteria": [
-        "Any screen that presents an “add/create/submit/issue/upload” action must perform a real backend mutation and reflect the result in the UI (no console-only TODO flows).",
-        "Where a module page is currently placeholder-only but is part of core workflow (e.g., Purchase Requests, Purchase Orders, Production Plans, Issue Material), implement a minimal persist-and-list flow so users can create at least one record type per module and see it listed afterward.",
-        "All newly added backend mutations enforce RBAC by department role (Admin allowed) and write Audit Log entries for create/submit/approve-type actions.",
-        "React Query cache invalidation is implemented so lists refresh after successful mutations."
-      ],
-      "file_operations": [
-        {
-          "path": "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
-          "operation": "modify",
-          "description": "Wire the existing \"Upload Drawing\" action to a real backend mutation via an existing/added React Query hook (useUploadDrawing), and reflect success/failure in the UI with English messages; ensure drawings list refreshes after success."
-        },
-        {
-          "path": "frontend/src/hooks/useQueries.ts",
-          "operation": "modify",
-          "description": "Ensure drawings upload mutation invalidates the drawings list query; align other existing module mutations (e.g., stock add, BOM submit/approve) with standardized error handling and consistent invalidation."
-        },
-        {
-          "path": "frontend/src/pages/bom/BomDashboardPage.tsx",
-          "operation": "modify",
-          "description": "Wire existing table actions so the user can navigate to BOM details (\"View\") instead of dead buttons; ensure any existing submit/approve flows (where present elsewhere) surface backend results and refresh lists."
-        },
-        {
-          "path": "frontend/src/pages/drawing/DrawingQueuePage.tsx",
-          "operation": "modify",
-          "description": "Replace placeholder-only queue content by deriving a basic queue from persisted backend data already available on the frontend (e.g., using Sales Orders and/or Drawings queries) so users see actionable items instead of a static placeholder."
-        }
-      ]
-    },
-    {
-      "id": "REQ-20",
-      "summary": "Standardize frontend handling of backend trap/unauthorized/validation errors across department-module mutations with clear English feedback.",
-      "acceptanceCriteria": [
-        "All major mutations used by department modules display errors in the UI when the backend rejects an action (e.g., unauthorized, maker-checker violation, not found).",
-        "Error messages are user-readable (English) and do not expose raw stack traces.",
-        "At least one blocked action scenario can be reproduced and shows a clear permission message (e.g., “You do not have access to Store actions. Contact an Admin to change your department.”)."
-      ],
-      "file_operations": [
-        {
-          "path": "frontend/src/utils/backendErrorMessage.ts",
-          "operation": "modify",
-          "description": "Expand the shared error-mapping helper to detect common authorization/permission phrases from backend traps and return clear, actionable English messages (no stack traces)."
-        },
-        {
-          "path": "frontend/src/hooks/useQueries.ts",
-          "operation": "modify",
-          "description": "Apply standardized error handling to major mutations (stock add, drawing upload, BOM submit/approve, sales order create) so failures are exposed to pages in a consistent, user-readable way."
-        },
-        {
-          "path": "frontend/src/pages/store/StockItemsPage.tsx",
-          "operation": "modify",
-          "description": "Ensure add-stock failures (including unauthorized) show actionable English errors in the UI instead of failing silently; keep React Query invalidation so the list refreshes after success."
-        },
-        {
-          "path": "frontend/src/pages/sales/SalesOrderCreatePage.tsx",
-          "operation": "modify",
-          "description": "Ensure create failures (including unauthorized/trap) show actionable English errors, and success shows an English confirmation message before/while redirecting."
-        },
-        {
-          "path": "frontend/src/components/auth/AccessDeniedScreen.tsx",
-          "operation": "modify",
-          "description": "Ensure the permission-denied UI clearly communicates the missing department role and the next step (contact Admin) in English; use this as the reproducible blocked-action scenario display."
+          "description": "Remove the \"Customer Name\" field display from the Order Information section (label and value) so customer/client name is not shown on the detail page; preserve all other order information and the line items table."
         }
       ]
     }

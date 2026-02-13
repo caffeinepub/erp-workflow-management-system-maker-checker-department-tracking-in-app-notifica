@@ -20,7 +20,6 @@ interface LineItem {
 export default function SalesOrderCreatePage() {
   const navigate = useNavigate();
   const createMutation = useCreateSalesOrder();
-  const [customerName, setCustomerName] = useState('');
   const [salesOrderNumber, setSalesOrderNumber] = useState('');
   const [lineItems, setLineItems] = useState<LineItem[]>([
     { itemId: '', description: '', quantity: '', price: '' },
@@ -46,11 +45,6 @@ export default function SalesOrderCreatePage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setValidationError('');
-
-    if (!customerName.trim()) {
-      setValidationError('Customer name is required');
-      return;
-    }
 
     if (!salesOrderNumber.trim()) {
       setValidationError('Sales order number is required');
@@ -78,7 +72,7 @@ export default function SalesOrderCreatePage() {
     createMutation.mutate(
       {
         salesOrderNumber: salesOrderNumber.trim(),
-        customerName: customerName.trim(),
+        customerName: '',
         lineItems: backendLineItems,
       },
       {
@@ -117,27 +111,15 @@ export default function SalesOrderCreatePage() {
               <InlineMessage type="error" message={getBackendErrorMessage(createMutation.error)} />
             )}
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="salesOrderNumber">Sales Order Number *</Label>
-                <Input
-                  id="salesOrderNumber"
-                  value={salesOrderNumber}
-                  onChange={(e) => setSalesOrderNumber(e.target.value)}
-                  placeholder="e.g., SO-2026-001"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="customerName">Customer Name *</Label>
-                <Input
-                  id="customerName"
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Enter customer name"
-                  required
-                />
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="salesOrderNumber">Sales Order Number *</Label>
+              <Input
+                id="salesOrderNumber"
+                value={salesOrderNumber}
+                onChange={(e) => setSalesOrderNumber(e.target.value)}
+                placeholder="e.g., SO-2026-001"
+                required
+              />
             </div>
 
             <div className="space-y-4">

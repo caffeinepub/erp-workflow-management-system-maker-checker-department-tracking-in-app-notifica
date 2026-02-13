@@ -10,10 +10,10 @@ import Storage "blob-storage/Storage";
 import Authorization "authorization/access-control";
 import MixinAuthorization "authorization/MixinAuthorization";
 import MixinStorage "blob-storage/Mixin";
-import Migration "migration";
+
 
 // Add with clause to provide data migration from old to new version
-(with migration = Migration.run)
+
 actor {
   include MixinStorage();
 

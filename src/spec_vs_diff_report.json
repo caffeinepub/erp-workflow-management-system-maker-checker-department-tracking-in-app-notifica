@@ -1,76 +1,16 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-13T19:41:53.105Z",
-  "summary": "Diff implements mandatory department selection in Profile Setup, adds role-gated route protection with an Access Denied screen, introduces frontend multi-line-item Sales Order creation UI, and wires Sales Orders list/detail screens to React Query hooks. However, backend Sales Order API requirements (delivery date, backend-generated unique SO number, explicit create/list/get methods with RBAC + audit logging) are not evidenced in the provided backend diff snippet, and non-sales modules’ “entry not happening” fixes are only partially evidenced (e.g., Stock Items, Drawings). Error handling is improved via a helper, but several mutations still only log errors to console per the shown code.",
-  "missing_requirements": [
-    {
-      "id": "REQ-16",
-      "requirement": "Backend Sales Order creation and retrieval APIs that persist orders with customer name, delivery date, and multiple line items; backend-generated unique Sales Order Number; list and get-by-id/number methods; RBAC enforcement for Sales role (Admin allowed); and audit logging on create.",
-      "reason": "The diff shows new SalesOrder/SalesOrderLineItem types and a salesOrdersStore map, but does not show any concrete public actor methods for create/list/get, does not show a delivery date field, and the frontend still collects a salesOrderNumber manually (suggesting the backend is not generating it). No audit log write for sales order creation is evidenced.",
-      "evidence": [
-        "backend/main.mo",
-        "frontend/src/pages/sales/SalesOrderCreatePage.tsx"
-      ]
-    },
-    {
-      "id": "REQ-17",
-      "requirement": "On successful Sales Order creation, redirect and show a success message in English.",
-      "reason": "The create page triggers navigation to '/sales' in the mutation onSuccess callback, which will likely unmount the page immediately; the in-page success message (`createMutation.isSuccess`) may not be visible to the user after redirect. Diff does not show a success toast/message on the destination page.",
-      "evidence": [
-        "frontend/src/pages/sales/SalesOrderCreatePage.tsx"
-      ]
-    },
-    {
-      "id": "REQ-19",
-      "requirement": "Fix “entry not happening” across non-login modules by ensuring existing module action screens call backend methods and persist records; implement minimal persist-and-list flows for placeholder core modules (e.g., Purchase Requests, Purchase Orders, Production Plans, Issue Material); enforce RBAC + audit logs for new backend mutations; invalidate React Query caches after mutations.",
-      "reason": "Evidence is present for some modules (e.g., Stock Items add mutation + invalidation; Drawings upload + invalidation; BOM list is wired), but the diff summary provided does not show implementations for Purchase Requests, Purchase Orders, Production Plans, or Issue Material minimal persist-and-list flows, nor backend APIs/audit logs for those actions.",
-      "evidence": [
-        "frontend/src/hooks/useQueries.ts",
-        "frontend/src/pages/store/StockItemsPage.tsx",
-        "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
-        "frontend/src/pages/bom/BomDashboardPage.tsx"
-      ]
-    },
-    {
-      "id": "REQ-20",
-      "requirement": "Standardize frontend error handling so major department-module mutations display clear English UI errors for backend traps/unauthorized/validation (not silent failures / console-only).",
-      "reason": "A centralized `getBackendErrorMessage` helper and `InlineMessage` component were added and are used in several screens, but the shown `useQueries.ts` still uses `console.error(...)` in `onError` for some major mutations (e.g., add stock item, submit/approve BOM, upload drawing) rather than ensuring UI surfaces the error consistently.",
-      "evidence": [
-        "frontend/src/utils/backendErrorMessage.ts",
-        "frontend/src/hooks/useQueries.ts"
-      ]
-    }
-  ],
-  "hallucinated_features": [
-    {
-      "description": "Added a backend migration module and wired actor migration hook.",
-      "reason": "BuildRequest did not ask for data migration support; this is additional functionality beyond the stated requirements.",
-      "evidence": [
-        "backend/migration.mo",
-        "backend/main.mo"
-      ]
-    }
-  ],
-  "confidence": 0.66,
+  "generatedAt": "2026-02-13T19:52:37.311Z",
+  "summary": "Diff removes customer/client name from Sales Order create, list, and detail UIs, and updates create submission to not require user-provided customer name (sends empty string). No clear unrequested features are evidenced beyond these changes.",
+  "missing_requirements": [],
+  "hallucinated_features": [],
+  "confidence": 0.74,
   "changed_files": [
-    "backend/main.mo",
-    "backend/migration.mo",
     "frontend-file-summaries.txt",
-    "frontend/src/App.tsx",
-    "frontend/src/components/auth/AccessDeniedScreen.tsx",
-    "frontend/src/components/auth/ProfileSetupModal.tsx",
-    "frontend/src/components/auth/RequireDepartmentRole.tsx",
-    "frontend/src/components/feedback/InlineMessage.tsx",
-    "frontend/src/hooks/useQueries.ts",
-    "frontend/src/pages/bom/BomDashboardPage.tsx",
-    "frontend/src/pages/drawing/DrawingQueuePage.tsx",
-    "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
     "frontend/src/pages/sales/SalesOrderCreatePage.tsx",
     "frontend/src/pages/sales/SalesOrderDetailPage.tsx",
     "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
-    "frontend/src/pages/store/StockItemsPage.tsx",
-    "frontend/src/utils/backendErrorMessage.ts",
     "project_state.json"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 5,
+  "projectStateVersion": 7,
   "summary": "Web-based ERP workflow management system for end-to-end Sales Order lifecycle tracking across departments (Sales, Drawing, BOM, Store, Purchase, Production) with role-based access, Maker-Checker approvals, real-time status visibility, audit trail/history, in-app notifications (no email), dashboards, and reporting.",
   "architectural_notes": [
     "Notifications are in-app only; email notifications are explicitly excluded.",
@@ -8,7 +8,8 @@
     "Design as modular API-based web application with relational data model and secure authentication (JWT/OAuth)."
   ],
   "known_issues": [
-    "Non-login module entries/actions are not being recorded/accepted (\"ENTRY NOT HAPPENING\" reported for all modules other than login)."
+    "Non-login module entries/actions are not being recorded/accepted (\"ENTRY NOT HAPPENING\" reported for all modules other than login).",
+    "Sales Order screen incorrectly shows a Client Name field; it should be removed/hidden."
   ],
   "isFixRequest": true,
   "existing_features": [
@@ -155,6 +156,22 @@
         "REQ-20"
       ],
       "version": 1
+    },
+    {
+      "id": "feature-remove-the-client-customer-name-field-from-the-sales-order-create-screen-and-update-form-validation-submission-so-a-sales-order-can-be-created-without-the-user-entering-any-client-customer-name",
+      "title": "Remove the Client/Customer Name field from the Sales Order Create screen and update form validation/submission so a Sales Order can be created without the user entering any client/customer name.",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-remove-the-client-customer-name-display-from-sales-order-list-and-detail-views-so-client-customer-name-is-not-shown-anywhere-in-the-sales-module-ui",
+      "title": "Remove the Client/Customer Name display from Sales Order list and detail views so client/customer name is not shown anywhere in the Sales module UI.",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
     }
   ],
   "new_feature_requests": [
@@ -244,6 +261,12 @@
       "reqIds": [
         "REQ-16"
       ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-28",
+      "summary": "Sales Order form change: remove/hide the Client Name field (should not be present in Sales Order screen).",
+      "reqIds": [],
       "status": "pending"
     }
   ],
