@@ -9,6 +9,8 @@ import { Label } from '../../components/ui/label';
 import { Plus } from 'lucide-react';
 import InlineMessage from '../../components/feedback/InlineMessage';
 import { getBackendErrorMessage } from '../../utils/backendErrorMessage';
+import TableExportActions from '../../components/workflow/TableExportActions';
+import type { ExportColumn, ExportRow } from '../../utils/exporting';
 
 export default function StockItemsPage() {
   const { data: stockItems, isLoading } = useGetStockItems();
@@ -32,6 +34,24 @@ export default function StockItemsPage() {
       }
     );
   };
+
+  // Prepare export data
+  const exportColumns: ExportColumn[] = [
+    { header: 'Item Name', key: 'itemName' },
+    { header: 'Quantity', key: 'quantity' },
+    { header: 'Unit', key: 'unit' },
+    { header: 'Created By', key: 'createdBy' },
+    { header: 'Created At', key: 'createdAt' },
+  ];
+
+  const exportRows: ExportRow[] =
+    stockItems?.map((item) => ({
+      itemName: item.itemName,
+      quantity: item.quantity,
+      unit: item.unit,
+      createdBy: item.createdBy.toString().slice(0, 16),
+      createdAt: new Date(Number(item.createdAt) / 1000000).toLocaleDateString(),
+    })) || [];
 
   return (
     <div className="space-y-6">
@@ -105,7 +125,14 @@ export default function StockItemsPage() {
           <CardTitle>Stock Inventory</CardTitle>
           <CardDescription>Current stock levels and items</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <TableExportActions
+            title="Stock Inventory"
+            columns={exportColumns}
+            rows={exportRows}
+            pdfFilename="stock-items.pdf"
+            excelFilename="stock-items.xlsx"
+          />
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Loading stock items...</p>
           ) : !stockItems || stockItems.length === 0 ? (

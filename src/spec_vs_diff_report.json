@@ -1,16 +1,92 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-02-13T19:52:37.311Z",
-  "summary": "Diff removes customer/client name from Sales Order create, list, and detail UIs, and updates create submission to not require user-provided customer name (sends empty string). No clear unrequested features are evidenced beyond these changes.",
-  "missing_requirements": [],
-  "hallucinated_features": [],
-  "confidence": 0.74,
+  "generatedAt": "2026-02-13T22:41:45.325Z",
+  "summary": "Diff adds a reusable TableExportActions component and exporting utilities, wires export/print into several pages (Sales, Store, BOM, multiple Reports), introduces print CSS, and updates Drawing to upload real files using blob-storage ExternalBlob. BOM pages are updated to use backend queries/mutations and show real data with UI error messages. However, several BuildRequest acceptance criteria are only partially met or not evidenced in the truncated diff, and one stated constraint appears violated by adding a new backend file.",
+  "missing_requirements": [
+    {
+      "id": "REQ-23",
+      "requirement": "Export to Excel must download a non-empty .xlsx file that matches the currently displayed table/data.",
+      "reason": "The implementation appears to export CSV (not .xlsx): UI labels “Export CSV”, TableExportActions defaults excelFilename to export.csv, and exporting.ts describes Excel export as “CSV format that Excel can open”. This does not meet the explicit “.xlsx file” requirement.",
+      "evidence": [
+        "frontend/src/components/workflow/TableExportActions.tsx",
+        "frontend/src/utils/exporting.ts"
+      ]
+    },
+    {
+      "id": "REQ-23",
+      "requirement": "Print / Export to PDF / Export to Excel must work across all modules where these actions are shown (including all Reporting screens).",
+      "reason": "Only some pages are shown updated to use TableExportActions (Sales dashboard, Stock items, BOM pages, and several report pages). The diff summary is truncated and does not provide evidence that every module/screen where these actions are shown has been updated (e.g., other Store/Purchase/Production pages, additional report screens).",
+      "evidence": [
+        "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
+        "frontend/src/pages/store/StockItemsPage.tsx",
+        "frontend/src/pages/bom/BomDashboardPage.tsx",
+        "frontend/src/pages/reports/DepartmentPendingReportPage.tsx",
+        "frontend/src/pages/reports/MaterialConsumptionReportPage.tsx",
+        "frontend/src/pages/reports/ProductionProgressReportPage.tsx",
+        "frontend/src/pages/reports/PurchaseOrderTrackingReportPage.tsx",
+        "frontend/src/pages/reports/SalesOrderTrackingReportPage.tsx"
+      ]
+    },
+    {
+      "id": "REQ-24",
+      "requirement": "Enforce Drawing department RBAC such that non-Drawing users cannot upload; attempting to do so results in a clear English error message.",
+      "reason": "Frontend shows upload UI and calls uploadDrawing, but there is no evidence in the provided backend diff snippet that uploadDrawing enforces Drawing-only access (backend methods are not shown in the truncated main.mo excerpt).",
+      "evidence": [
+        "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-25",
+      "requirement": "Backend must provide working persisted BOM create/view/submit/approve flows with maker-checker constraints and meaningful values (no placeholder/DUMMY), and blocked actions must return clear errors surfaced in UI.",
+      "reason": "Frontend hooks and pages call actor.createBillOfMaterials/submitBillOfMaterials/approveBillOfMaterials and show errors via InlineMessage, but the provided backend/main.mo excerpt does not include these method implementations or evidence of maker-checker checks / removal of placeholder values; diff is truncated.",
+      "evidence": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/bom/BomDashboardPage.tsx",
+        "frontend/src/pages/bom/BomDetailPage.tsx",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "requirement": "Constraint: Backend must remain a single Motoko actor with all logic in backend/main.mo.",
+      "reason": "A new backend file backend/migration.mo is added containing migration logic; this appears to move backend logic outside backend/main.mo, conflicting with the stated constraint.",
+      "evidence": [
+        "backend/migration.mo",
+        "backend/main.mo"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Excel export implemented as CSV (including UI copy “Export CSV” and default filename export.csv).",
+      "reason": "BuildRequest specifically requires “Export to Excel downloads an .xlsx file”; CSV export behavior and labeling go beyond/contradict the requested feature as specified.",
+      "evidence": [
+        "frontend/src/components/workflow/TableExportActions.tsx",
+        "frontend/src/utils/exporting.ts"
+      ]
+    }
+  ],
+  "confidence": 0.72,
   "changed_files": [
+    "backend/main.mo",
+    "backend/migration.mo",
     "frontend-file-summaries.txt",
-    "frontend/src/pages/sales/SalesOrderCreatePage.tsx",
-    "frontend/src/pages/sales/SalesOrderDetailPage.tsx",
+    "frontend/src/components/workflow/TableExportActions.tsx",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/pages/bom/BomDashboardPage.tsx",
+    "frontend/src/pages/bom/BomDetailPage.tsx",
+    "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
+    "frontend/src/pages/reports/DepartmentPendingReportPage.tsx",
+    "frontend/src/pages/reports/MaterialConsumptionReportPage.tsx",
+    "frontend/src/pages/reports/ProductionProgressReportPage.tsx",
+    "frontend/src/pages/reports/PurchaseOrderTrackingReportPage.tsx",
+    "frontend/src/pages/reports/SalesOrderTrackingReportPage.tsx",
     "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
+    "frontend/src/pages/store/StockItemsPage.tsx",
+    "frontend/src/utils/backendErrorMessage.ts",
+    "frontend/src/utils/exporting.ts",
     "project_state.json"
   ]
 }

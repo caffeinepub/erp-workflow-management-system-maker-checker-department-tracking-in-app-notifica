@@ -1,43 +1,144 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Remove Client/Customer Name from Sales Order screens",
+  "title": "Fix exports/printing, enable real drawing uploads, and make BOM screens use persisted data",
   "requirements": [
     {
-      "id": "REQ-21",
-      "summary": "Remove Customer/Client Name from Sales Order create form and allow creation without providing a name.",
+      "id": "REQ-23",
+      "summary": "Implement working Print / Export PDF / Export Excel for all screens that show these actions, including reporting pages, with non-empty exports matching the visible table and clear UI errors/empty-state messaging.",
       "acceptanceCriteria": [
-        "On /sales/create, the form no longer renders a field labeled \"Customer Name\" (or \"Client Name\").",
-        "Submitting a new Sales Order no longer blocks on customer/client name validation (no \"Customer name is required\" error).",
-        "Sales Order creation still succeeds via the existing React Query mutation hook (useCreateSalesOrder) and redirects back to /sales on success.",
-        "All user-facing validation/error text related to this change remains in English."
+        "On each applicable module/report screen, clicking Print opens the browser print dialog with a readable print layout (headers + table content).",
+        "On each applicable module/report screen, clicking Export PDF downloads a PDF file (non-empty) containing the same rows/columns currently displayed in the UI.",
+        "On each applicable module/report screen, clicking Export Excel downloads an .xlsx file (non-empty) containing the same rows/columns currently displayed in the UI.",
+        "If a screen currently has placeholder/empty report content (e.g., report pages showing only placeholder text), the UI must clearly show a user-facing message explaining that there is no data to export yet, instead of silently producing an empty/invalid file.",
+        "Export/print failures must show a clear English error message in the UI (not only console logs)."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/pages/sales/SalesOrderCreatePage.tsx",
+          "path": "frontend/package.json",
           "operation": "modify",
-          "description": "Remove the customer/client name state and input controls from the create form UI; remove the customer-name-required validation; ensure submission still calls useCreateSalesOrder and passes an empty string for customerName (since the backend function still expects the parameter), while preserving redirect to /sales on success and keeping all visible text in English."
+          "description": "Add/confirm client-side export dependencies for PDF and Excel generation (e.g., a PDF generator and an XLSX generator) so exports can download real non-empty files."
+        },
+        {
+          "path": "frontend/src/utils/exporting.ts",
+          "operation": "create",
+          "description": "Create shared utilities to export the currently displayed table/data to PDF and Excel, and to trigger printing; include explicit validation for empty datasets and throw user-displayable errors when exports cannot be produced."
+        },
+        {
+          "path": "frontend/src/components/workflow/TableExportActions.tsx",
+          "operation": "create",
+          "description": "Create a reusable action strip component (Print / Export PDF / Export Excel) that accepts current columns/rows and uses the shared exporting utilities; when rows are empty it must display a clear English message explaining there is no data to export yet."
+        },
+        {
+          "path": "frontend/src/index.css",
+          "operation": "modify",
+          "description": "Add print-specific styling via existing global styles (e.g., hide sidebar/top chrome in print and ensure table headers and content are readable in print)."
+        },
+        {
+          "path": "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
+          "operation": "modify",
+          "description": "Wire TableExportActions to the Sales Orders table using the currently displayed rows/columns; show InlineMessage on export/print failure and prevent empty exports."
+        },
+        {
+          "path": "frontend/src/pages/store/StockItemsPage.tsx",
+          "operation": "modify",
+          "description": "Wire TableExportActions to the Stock Items table using the currently displayed rows/columns; show InlineMessage on export/print failure and prevent empty exports."
+        },
+        {
+          "path": "frontend/src/pages/bom/BomDashboardPage.tsx",
+          "operation": "modify",
+          "description": "Wire TableExportActions to the BOM list table so users can print/export non-empty PDF/Excel matching visible BOM rows; show clear empty-state export messaging."
+        },
+        {
+          "path": "frontend/src/pages/reports/SalesOrderTrackingReportPage.tsx",
+          "operation": "modify",
+          "description": "Replace placeholder report body with a real table sourced from existing backend data available in the UI (e.g., sales orders already fetched elsewhere) and wire TableExportActions to export/print the displayed report rows; show clear UI errors and empty-state export messaging."
+        },
+        {
+          "path": "frontend/src/pages/reports/MaterialConsumptionReportPage.tsx",
+          "operation": "modify",
+          "description": "Implement a table-based report using existing backend data already available to the frontend (e.g., BOM + stock summaries where possible) and wire TableExportActions; if insufficient data exists, show a user-facing message that there is no data to export yet (no empty files)."
+        },
+        {
+          "path": "frontend/src/pages/reports/DepartmentPendingReportPage.tsx",
+          "operation": "modify",
+          "description": "Add the report action area with TableExportActions only when real report rows exist; otherwise show a clear English message indicating no data is available to export yet (and do not generate empty files)."
+        },
+        {
+          "path": "frontend/src/pages/reports/PurchaseOrderTrackingReportPage.tsx",
+          "operation": "modify",
+          "description": "Add the report action area and ensure exporting is blocked with a clear 'no data to export yet' message until real rows are available on this screen."
+        },
+        {
+          "path": "frontend/src/pages/reports/ProductionProgressReportPage.tsx",
+          "operation": "modify",
+          "description": "Add the report action area and ensure exporting is blocked with a clear 'no data to export yet' message until real rows are available on this screen."
         }
       ]
     },
     {
-      "id": "REQ-22",
-      "summary": "Remove Customer/Client Name from Sales Order list and detail views in the Sales module.",
+      "id": "REQ-24",
+      "summary": "Enable real Drawing file uploads from device using blob storage, persist and display uploaded drawings per Sales Order, and ensure only Drawing department users can upload with clear UI errors.",
       "acceptanceCriteria": [
-        "On /sales (Sales Orders dashboard), the table no longer includes a \"Customer\" (or \"Client\") column and no customer/client name values are displayed in the list rows.",
-        "On /sales/$id (Sales Order detail), the \"Customer Name\" (or \"Client Name\") row/value is not displayed in the Order Information section.",
-        "No other Sales Order fields (SO number, status, created at/by, line items) are removed or broken by this change."
+        "In the Drawing screen for a Sales Order (Drawings for SO #...), clicking “Upload Drawing” prompts the user to select a local file (with a visible filename before/after upload).",
+        "After a successful upload, the drawings list refreshes automatically and shows a new drawing record for that Sales Order (including version, status, uploaded by, uploaded at).",
+        "Non-Drawing users cannot upload a drawing; attempting to do so results in a clear English error message.",
+        "Uploaded drawing content is actually persisted (not stored as \"DUMMY\"), and the drawing record references the stored file via a real URL or retrievable reference.",
+        "The “View” action for a drawing either downloads the uploaded file or opens it in a new tab when the browser supports it."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
+          "path": "frontend/src/hooks/useQueries.ts",
           "operation": "modify",
-          "description": "Remove the Customer/Client column from the Sales Orders table header and remove rendering of order.customerName in each row; keep all other columns (SO number, status, items, created at, actions) unchanged and functioning."
+          "description": "Fix the drawing upload mutation to accept both salesOrderNumber and a real file blob and call the backend upload capability correctly; ensure onSuccess invalidates the drawings query and onError returns a user-friendly message rather than only console logging. Use the blob-storage component's ExternalBlob to represent uploaded files. Verify the component's usage instructions before implementing."
         },
         {
-          "path": "frontend/src/pages/sales/SalesOrderDetailPage.tsx",
+          "path": "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
           "operation": "modify",
-          "description": "Remove the \"Customer Name\" field display from the Order Information section (label and value) so customer/client name is not shown on the detail page; preserve all other order information and the line items table."
+          "description": "Replace the current dummy upload flow with a real file picker (input type=file) that shows the selected filename and uploads the actual file via the updated upload hook; show upload progress and UI error messages using InlineMessage; on success refresh the list automatically and clear selection; implement the View action to open/download via drawing.file.getDirectURL(). Use the blob-storage component's ExternalBlob getDirectURL()/fromBytes() as needed. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/utils/backendErrorMessage.ts",
+          "operation": "modify",
+          "description": "Expand error-to-message mapping to ensure Drawing upload authorization errors and blob upload failures always produce clear English messages surfaced in the UI (not only console logs)."
+        },
+        {
+          "path": "frontend/src/components/auth/RequireDepartmentRole.tsx",
+          "operation": "modify",
+          "description": "Ensure the access-denied UI messaging for Drawing-restricted pages is explicit and helpful; keep behavior compatible with existing RBAC gating."
+        }
+      ]
+    },
+    {
+      "id": "REQ-25",
+      "summary": "Make BOM pages functional by displaying real persisted BOM data, implementing create/view/submit/approve UI flows, and surfacing maker-checker and other blocked-action errors in the UI.",
+      "acceptanceCriteria": [
+        "BOM Dashboard shows real BOM records from the backend when they exist; if none exist, it clearly indicates there are no BOMs yet.",
+        "BOM Detail page displays real BOM details for the selected BOM id instead of placeholder text.",
+        "BOM submit and approve actions succeed when the user has permission and the record is in the correct state; otherwise the UI displays a clear English error message explaining what is wrong (e.g., unauthorized, maker-checker violation, record not found).",
+        "Backend does not create placeholder BOM values like salesOrderNumber = \"DUMMY\" for real workflows; BOM records should retain meaningful values required by the UI.",
+        "Any backend traps triggered by BOM actions are surfaced in the UI (not silent failures)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add missing BOM mutations (create BOM) and improve submit/approve mutations so pages can display success/error states in the UI; ensure errors are converted via getBackendErrorMessage for clear English messaging."
+        },
+        {
+          "path": "frontend/src/pages/bom/BomDashboardPage.tsx",
+          "operation": "modify",
+          "description": "Replace the non-functional Create BOM button with a working UI (e.g., dialog/form) that collects meaningful values (BOM number, Sales Order number) and calls the create BOM mutation; show InlineMessage for success/failure; ensure the dashboard continues to display real backend BOM records and clearly indicates when there are none."
+        },
+        {
+          "path": "frontend/src/pages/bom/BomDetailPage.tsx",
+          "operation": "modify",
+          "description": "Load and display real BOM fields for the selected id (using existing BOM list data if no single-item query exists), replacing placeholder text; add Submit and Approve actions wired to the existing mutations; enforce maker-checker/authorization feedback by showing clear InlineMessage errors when blocked, and show success messaging when actions complete."
+        },
+        {
+          "path": "frontend/src/utils/backendErrorMessage.ts",
+          "operation": "modify",
+          "description": "Ensure maker-checker and record state/authorization failures from BOM actions map to specific, clear English UI messages; keep generic trap handling as a safe fallback."
         }
       ]
     }

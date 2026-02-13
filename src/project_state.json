@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 7,
+  "projectStateVersion": 9,
   "summary": "Web-based ERP workflow management system for end-to-end Sales Order lifecycle tracking across departments (Sales, Drawing, BOM, Store, Purchase, Production) with role-based access, Maker-Checker approvals, real-time status visibility, audit trail/history, in-app notifications (no email), dashboards, and reporting.",
   "architectural_notes": [
     "Notifications are in-app only; email notifications are explicitly excluded.",
@@ -9,7 +9,10 @@
   ],
   "known_issues": [
     "Non-login module entries/actions are not being recorded/accepted (\"ENTRY NOT HAPPENING\" reported for all modules other than login).",
-    "Sales Order screen incorrectly shows a Client Name field; it should be removed/hidden."
+    "Sales Order screen incorrectly shows a Client Name field; it should be removed/hidden.",
+    "Print / Export to PDF / Export to Excel is not working across all modules/screens.",
+    "Drawing module is not allowing users to upload drawing files at all.",
+    "BOM module is reported as not working (details unspecified)."
   ],
   "isFixRequest": true,
   "existing_features": [
@@ -170,6 +173,30 @@
       "title": "Remove the Client/Customer Name display from Sales Order list and detail views so client/customer name is not shown anywhere in the Sales module UI.",
       "reqIds": [
         "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-make-print-export-to-pdf-export-to-excel-work-across-all-modules-where-these-actions-are-shown-including-all-reporting-screens-so-users-can-successfully-print-or-download-non-empty-pdf-and-excel-files-that-reflect-the-currently-displayed-table-data",
+      "title": "Make Print / Export to PDF / Export to Excel work across all modules where these actions are shown (including all Reporting screens), so users can successfully print or download non-empty PDF and Excel files that reflect the currently displayed table/data.",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-drawing-module-so-users-can-upload-an-external-drawing-file-from-their-device-not-a-dummy-upload-store-it-and-associate-it-with-the-correct-sales-order-number-enforcing-drawing-department-rbac",
+      "title": "Fix the Drawing module so users can upload an external drawing file from their device (not a dummy upload), store it, and associate it with the correct Sales Order number, enforcing Drawing department RBAC.",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-bom-module-being-not-working-by-ensuring-bom-pages-and-actions-use-real-persisted-bom-data-and-provide-working-create-view-submit-approve-flows-including-maker-checker-constraints-with-clear-user-facing-errors-when-an-action-is-blocked",
+      "title": "Fix the BOM module being “not working” by ensuring BOM pages and actions use real persisted BOM data and provide working create/view/submit/approve flows (including maker-checker constraints), with clear user-facing errors when an action is blocked.",
+      "reqIds": [
+        "REQ-25"
       ],
       "version": 1
     }

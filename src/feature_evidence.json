@@ -2,10 +2,20 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-remove-the-client-customer-name-field-from-the-sales-order-create-screen-and-update-form-validation-submission-so-a-sales-order-can-be-created-without-the-user-entering-any-client-customer-name",
-      "featureTitle": "Remove the Client/Customer Name field from the Sales Order Create screen and update form validation/submission so a Sales Order can be created without the user entering any client/customer name.",
+      "featureId": "feature-make-print-export-to-pdf-export-to-excel-work-across-all-modules-where-these-actions-are-shown-including-all-reporting-screens-so-users-can-successfully-print-or-download-non-empty-pdf-and-excel-files-that-reflect-the-currently-displayed-table-data",
+      "featureTitle": "Make Print / Export to PDF / Export to Excel work across all modules where these actions are shown (including all Reporting screens), so users can successfully print or download non-empty PDF and Excel files that reflect the currently displayed table/data.",
       "files": [
-        "frontend/src/pages/sales/SalesOrderCreatePage.tsx"
+        "frontend/src/components/workflow/TableExportActions.tsx",
+        "frontend/src/index.css",
+        "frontend/src/pages/bom/BomDashboardPage.tsx",
+        "frontend/src/pages/reports/DepartmentPendingReportPage.tsx",
+        "frontend/src/pages/reports/MaterialConsumptionReportPage.tsx",
+        "frontend/src/pages/reports/ProductionProgressReportPage.tsx",
+        "frontend/src/pages/reports/PurchaseOrderTrackingReportPage.tsx",
+        "frontend/src/pages/reports/SalesOrderTrackingReportPage.tsx",
+        "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
+        "frontend/src/pages/store/StockItemsPage.tsx",
+        "frontend/src/utils/exporting.ts"
       ],
       "components": [
         "authorization@4.0.0",
@@ -17,16 +27,17 @@
         "github-export-icp-cli@1.0.0"
       ],
       "testIds": [
-        "REQ-21"
+        "REQ-23"
       ],
       "confidence": "high"
     },
     {
-      "featureId": "feature-remove-the-client-customer-name-display-from-sales-order-list-and-detail-views-so-client-customer-name-is-not-shown-anywhere-in-the-sales-module-ui",
-      "featureTitle": "Remove the Client/Customer Name display from Sales Order list and detail views so client/customer name is not shown anywhere in the Sales module UI.",
+      "featureId": "feature-fix-the-drawing-module-so-users-can-upload-an-external-drawing-file-from-their-device-not-a-dummy-upload-store-it-and-associate-it-with-the-correct-sales-order-number-enforcing-drawing-department-rbac",
+      "featureTitle": "Fix the Drawing module so users can upload an external drawing file from their device (not a dummy upload), store it, and associate it with the correct Sales Order number, enforcing Drawing department RBAC.",
       "files": [
-        "frontend/src/pages/sales/SalesOrderDetailPage.tsx",
-        "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx"
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
+        "frontend/src/utils/backendErrorMessage.ts"
       ],
       "components": [
         "authorization@4.0.0",
@@ -38,7 +49,30 @@
         "github-export-icp-cli@1.0.0"
       ],
       "testIds": [
-        "REQ-22"
+        "REQ-24"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-fix-the-bom-module-being-not-working-by-ensuring-bom-pages-and-actions-use-real-persisted-bom-data-and-provide-working-create-view-submit-approve-flows-including-maker-checker-constraints-with-clear-user-facing-errors-when-an-action-is-blocked",
+      "featureTitle": "Fix the BOM module being “not working” by ensuring BOM pages and actions use real persisted BOM data and provide working create/view/submit/approve flows (including maker-checker constraints), with clear user-facing errors when an action is blocked.",
+      "files": [
+        "frontend/src/hooks/useQueries.ts",
+        "frontend/src/pages/bom/BomDashboardPage.tsx",
+        "frontend/src/pages/bom/BomDetailPage.tsx",
+        "frontend/src/utils/backendErrorMessage.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "blob-storage@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-25"
       ],
       "confidence": "high"
     }

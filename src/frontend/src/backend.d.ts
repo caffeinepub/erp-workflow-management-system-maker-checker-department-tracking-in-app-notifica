@@ -7,6 +7,13 @@ export interface None {
     __kind__: "None";
 }
 export type Option<T> = Some<T> | None;
+export class ExternalBlob {
+    getBytes(): Promise<Uint8Array<ArrayBuffer>>;
+    getDirectURL(): string;
+    static fromURL(url: string): ExternalBlob;
+    static fromBytes(blob: Uint8Array<ArrayBuffer>): ExternalBlob;
+    withUploadProgress(onProgress: (percentage: number) => void): ExternalBlob;
+}
 export interface StockItem {
     id: Id;
     createdAt: Time;
@@ -56,11 +63,11 @@ export interface BillOfMaterials {
 export interface Drawing {
     id: Id;
     status: string;
+    file: ExternalBlob;
     version: bigint;
     salesOrderNumber: string;
     uploadedAt: Time;
     uploadedBy: Principal;
-    fileUrl: string;
 }
 export interface Notification {
     id: Id;
@@ -91,6 +98,7 @@ export interface backendInterface {
     addStockItem(itemName: string, quantity: bigint, unit: string): Promise<void>;
     approveBillOfMaterials(itemId: Id): Promise<void>;
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
+    createBillOfMaterials(bomNumber: string, salesOrderNumber: string): Promise<Id>;
     createSalesOrder(salesOrderNumber: string, customerName: string, lineItems: Array<SalesOrderLineItem>): Promise<Id>;
     getAuditLogsByEntity(entityType: string, entityId: Id): Promise<Array<AuditLogRecord>>;
     getBillOfMaterials(): Promise<Array<BillOfMaterials>>;
@@ -106,5 +114,5 @@ export interface backendInterface {
     postNotification(user: Principal, message: string): Promise<void>;
     saveCallerUserProfile(profile: UserProfile): Promise<void>;
     submitBillOfMaterials(itemId: Id): Promise<void>;
-    uploadDrawing(salesOrderNumber: string): Promise<Id>;
+    uploadDrawing(salesOrderNumber: string, file: ExternalBlob): Promise<Id>;
 }

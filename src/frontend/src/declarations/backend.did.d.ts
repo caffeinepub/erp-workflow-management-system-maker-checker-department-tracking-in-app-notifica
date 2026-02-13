@@ -41,12 +41,13 @@ export type DepartmentRole = { 'Sales' : null } |
 export interface Drawing {
   'id' : Id,
   'status' : string,
+  'file' : ExternalBlob,
   'version' : bigint,
   'salesOrderNumber' : string,
   'uploadedAt' : Time,
   'uploadedBy' : Principal,
-  'fileUrl' : string,
 }
+export type ExternalBlob = Uint8Array;
 export type Id = bigint;
 export interface Notification {
   'id' : Id,
@@ -117,6 +118,7 @@ export interface _SERVICE {
   'addStockItem' : ActorMethod<[string, bigint, string], undefined>,
   'approveBillOfMaterials' : ActorMethod<[Id], undefined>,
   'assignCallerUserRole' : ActorMethod<[Principal, UserRole], undefined>,
+  'createBillOfMaterials' : ActorMethod<[string, string], Id>,
   'createSalesOrder' : ActorMethod<
     [string, string, Array<SalesOrderLineItem>],
     Id
@@ -135,7 +137,7 @@ export interface _SERVICE {
   'postNotification' : ActorMethod<[Principal, string], undefined>,
   'saveCallerUserProfile' : ActorMethod<[UserProfile], undefined>,
   'submitBillOfMaterials' : ActorMethod<[Id], undefined>,
-  'uploadDrawing' : ActorMethod<[string], Id>,
+  'uploadDrawing' : ActorMethod<[string, ExternalBlob], Id>,
 }
 export declare const idlService: IDL.ServiceClass;
 export declare const idlInitArgs: IDL.Type[];

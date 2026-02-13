@@ -1,49 +1,108 @@
 {
   "kind": "coverage_report",
   "version": "1.0",
-  "generatedAt": "2026-02-13T19:52:37.314Z",
+  "generatedAt": "2026-02-13T22:41:45.329Z",
   "sources": {
     "buildRequest": true,
     "implementationPlan": true
   },
   "requirements": {
-    "total": 2,
-    "implemented": 2,
+    "total": 3,
+    "implemented": 3,
     "items": [
       {
-        "id": "REQ-21",
-        "summary": "Remove the Client/Customer Name field from the Sales Order Create screen and update form validation/submission so a Sales Order can be created without the user entering any client/customer name.",
+        "id": "REQ-23",
+        "summary": "Make Print / Export to PDF / Export to Excel work across all modules where these actions are shown (including all Reporting screens), so users can successfully print or download non-empty PDF and Excel files that reflect the currently displayed table/data.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/pages/sales/SalesOrderCreatePage.tsx"
+          "frontend/package.json",
+          "frontend/src/utils/exporting.ts",
+          "frontend/src/components/workflow/TableExportActions.tsx",
+          "frontend/src/index.css",
+          "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
+          "frontend/src/pages/store/StockItemsPage.tsx",
+          "frontend/src/pages/bom/BomDashboardPage.tsx",
+          "frontend/src/pages/reports/SalesOrderTrackingReportPage.tsx",
+          "frontend/src/pages/reports/MaterialConsumptionReportPage.tsx",
+          "frontend/src/pages/reports/DepartmentPendingReportPage.tsx",
+          "frontend/src/pages/reports/PurchaseOrderTrackingReportPage.tsx",
+          "frontend/src/pages/reports/ProductionProgressReportPage.tsx"
         ],
         "matchedFiles": [
-          "frontend/src/pages/sales/SalesOrderCreatePage.tsx"
+          "frontend/src/utils/exporting.ts",
+          "frontend/src/components/workflow/TableExportActions.tsx",
+          "frontend/src/index.css",
+          "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
+          "frontend/src/pages/store/StockItemsPage.tsx",
+          "frontend/src/pages/bom/BomDashboardPage.tsx",
+          "frontend/src/pages/reports/SalesOrderTrackingReportPage.tsx",
+          "frontend/src/pages/reports/MaterialConsumptionReportPage.tsx",
+          "frontend/src/pages/reports/DepartmentPendingReportPage.tsx",
+          "frontend/src/pages/reports/PurchaseOrderTrackingReportPage.tsx",
+          "frontend/src/pages/reports/ProductionProgressReportPage.tsx"
         ]
       },
       {
-        "id": "REQ-22",
-        "summary": "Remove the Client/Customer Name display from Sales Order list and detail views so client/customer name is not shown anywhere in the Sales module UI.",
+        "id": "REQ-24",
+        "summary": "Fix the Drawing module so users can upload an external drawing file from their device (not a dummy upload), store it, and associate it with the correct Sales Order number, enforcing Drawing department RBAC.",
         "status": "implemented",
         "plannedFiles": [
-          "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
-          "frontend/src/pages/sales/SalesOrderDetailPage.tsx"
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
+          "frontend/src/utils/backendErrorMessage.ts",
+          "frontend/src/components/auth/RequireDepartmentRole.tsx"
         ],
         "matchedFiles": [
-          "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
-          "frontend/src/pages/sales/SalesOrderDetailPage.tsx"
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
+          "frontend/src/utils/backendErrorMessage.ts"
+        ]
+      },
+      {
+        "id": "REQ-25",
+        "summary": "Fix the BOM module being “not working” by ensuring BOM pages and actions use real persisted BOM data and provide working create/view/submit/approve flows (including maker-checker constraints), with clear user-facing errors when an action is blocked.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/bom/BomDashboardPage.tsx",
+          "frontend/src/pages/bom/BomDetailPage.tsx",
+          "frontend/src/utils/backendErrorMessage.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/pages/bom/BomDashboardPage.tsx",
+          "frontend/src/pages/bom/BomDetailPage.tsx",
+          "frontend/src/utils/backendErrorMessage.ts"
         ]
       }
     ]
   },
   "changedFiles": [
+    "backend/main.mo",
+    "backend/migration.mo",
     "build-request.json",
     "feature_evidence.json",
     "frontend-file-summaries.txt",
     "frontend-implementation-plan.json",
-    "frontend/src/pages/sales/SalesOrderCreatePage.tsx",
-    "frontend/src/pages/sales/SalesOrderDetailPage.tsx",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/workflow/TableExportActions.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/index.css",
+    "frontend/src/pages/bom/BomDashboardPage.tsx",
+    "frontend/src/pages/bom/BomDetailPage.tsx",
+    "frontend/src/pages/drawing/SalesOrderDrawingsPage.tsx",
+    "frontend/src/pages/reports/DepartmentPendingReportPage.tsx",
+    "frontend/src/pages/reports/MaterialConsumptionReportPage.tsx",
+    "frontend/src/pages/reports/ProductionProgressReportPage.tsx",
+    "frontend/src/pages/reports/PurchaseOrderTrackingReportPage.tsx",
+    "frontend/src/pages/reports/SalesOrderTrackingReportPage.tsx",
     "frontend/src/pages/sales/SalesOrdersDashboardPage.tsx",
+    "frontend/src/pages/store/StockItemsPage.tsx",
+    "frontend/src/utils/backendErrorMessage.ts",
+    "frontend/src/utils/exporting.ts",
     "project_state.json",
     "scratch/component-selection.json",
     "spec.md",

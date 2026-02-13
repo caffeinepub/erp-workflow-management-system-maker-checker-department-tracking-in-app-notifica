@@ -5,10 +5,28 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../..
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { Plus } from 'lucide-react';
 import RecordStatusBadge from '../../components/workflow/RecordStatusBadge';
+import TableExportActions from '../../components/workflow/TableExportActions';
+import type { ExportColumn, ExportRow } from '../../utils/exporting';
 
 export default function SalesOrdersDashboardPage() {
   const { data: salesOrders, isLoading } = useGetSalesOrders();
   const navigate = useNavigate();
+
+  // Prepare export data
+  const exportColumns: ExportColumn[] = [
+    { header: 'SO Number', key: 'soNumber' },
+    { header: 'Status', key: 'status' },
+    { header: 'Items', key: 'items' },
+    { header: 'Created At', key: 'createdAt' },
+  ];
+
+  const exportRows: ExportRow[] =
+    salesOrders?.map((order) => ({
+      soNumber: order.salesOrderNumber,
+      status: order.status,
+      items: order.lineItems.length,
+      createdAt: new Date(Number(order.createdAt) / 1000000).toLocaleDateString(),
+    })) || [];
 
   return (
     <div className="space-y-6">
@@ -30,7 +48,14 @@ export default function SalesOrdersDashboardPage() {
           <CardTitle>Sales Orders List</CardTitle>
           <CardDescription>View and manage all sales orders</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <TableExportActions
+            title="Sales Orders"
+            columns={exportColumns}
+            rows={exportRows}
+            pdfFilename="sales-orders.pdf"
+            excelFilename="sales-orders.xlsx"
+          />
           {isLoading ? (
             <p className="text-sm text-muted-foreground">Loading sales orders...</p>
           ) : !salesOrders || salesOrders.length === 0 ? (

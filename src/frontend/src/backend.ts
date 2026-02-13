@@ -125,6 +125,10 @@ export interface SalesOrder {
     createdBy: Principal;
     salesOrderNumber: string;
 }
+export interface _CaffeineStorageCreateCertificateResult {
+    method: string;
+    blob_hash: string;
+}
 export interface BillOfMaterials {
     id: Id;
     status: string;
@@ -138,18 +142,14 @@ export interface BillOfMaterials {
     updatedBy?: Principal;
     salesOrderNumber: string;
 }
-export interface _CaffeineStorageCreateCertificateResult {
-    method: string;
-    blob_hash: string;
-}
 export interface Drawing {
     id: Id;
     status: string;
+    file: ExternalBlob;
     version: bigint;
     salesOrderNumber: string;
     uploadedAt: Time;
     uploadedBy: Principal;
-    fileUrl: string;
 }
 export interface Notification {
     id: Id;
@@ -191,6 +191,7 @@ export interface backendInterface {
     addStockItem(itemName: string, quantity: bigint, unit: string): Promise<void>;
     approveBillOfMaterials(itemId: Id): Promise<void>;
     assignCallerUserRole(user: Principal, role: UserRole): Promise<void>;
+    createBillOfMaterials(bomNumber: string, salesOrderNumber: string): Promise<Id>;
     createSalesOrder(salesOrderNumber: string, customerName: string, lineItems: Array<SalesOrderLineItem>): Promise<Id>;
     getAuditLogsByEntity(entityType: string, entityId: Id): Promise<Array<AuditLogRecord>>;
     getBillOfMaterials(): Promise<Array<BillOfMaterials>>;
@@ -206,9 +207,9 @@ export interface backendInterface {
     postNotification(user: Principal, message: string): Promise<void>;
     saveCallerUserProfile(profile: UserProfile): Promise<void>;
     submitBillOfMaterials(itemId: Id): Promise<void>;
-    uploadDrawing(salesOrderNumber: string): Promise<Id>;
+    uploadDrawing(salesOrderNumber: string, file: ExternalBlob): Promise<Id>;
 }
-import type { AuditLogRecord as _AuditLogRecord, BillOfMaterials as _BillOfMaterials, DepartmentRole as _DepartmentRole, Id as _Id, Time as _Time, UserProfile as _UserProfile, UserRole as _UserRole, _CaffeineStorageRefillInformation as __CaffeineStorageRefillInformation, _CaffeineStorageRefillResult as __CaffeineStorageRefillResult } from "./declarations/backend.did.d.ts";
+import type { AuditLogRecord as _AuditLogRecord, BillOfMaterials as _BillOfMaterials, DepartmentRole as _DepartmentRole, Drawing as _Drawing, ExternalBlob as _ExternalBlob, Id as _Id, Time as _Time, UserProfile as _UserProfile, UserRole as _UserRole, _CaffeineStorageRefillInformation as __CaffeineStorageRefillInformation, _CaffeineStorageRefillResult as __CaffeineStorageRefillResult } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
     async _caffeineStorageBlobIsLive(arg0: Uint8Array): Promise<boolean> {
@@ -351,6 +352,20 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async createBillOfMaterials(arg0: string, arg1: string): Promise<Id> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.createBillOfMaterials(arg0, arg1);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createBillOfMaterials(arg0, arg1);
+            return result;
+        }
+    }
     async createSalesOrder(arg0: string, arg1: string, arg2: Array<SalesOrderLineItem>): Promise<Id> {
         if (this.processError) {
             try {
@@ -425,14 +440,14 @@ export class Backend implements backendInterface {
         if (this.processError) {
             try {
                 const result = await this.actor.getDrawings();
-                return result;
+                return from_candid_vec_n27(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
             const result = await this.actor.getDrawings();
-            return result;
+            return from_candid_vec_n27(this._uploadFile, this._downloadFile, result);
         }
     }
     async getNotifications(): Promise<Array<Notification>> {
@@ -536,14 +551,14 @@ export class Backend implements backendInterface {
     async saveCallerUserProfile(arg0: UserProfile): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.saveCallerUserProfile(to_candid_UserProfile_n27(this._uploadFile, this._downloadFile, arg0));
+                const result = await this.actor.saveCallerUserProfile(to_candid_UserProfile_n31(this._uploadFile, this._downloadFile, arg0));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.saveCallerUserProfile(to_candid_UserProfile_n27(this._uploadFile, this._downloadFile, arg0));
+            const result = await this.actor.saveCallerUserProfile(to_candid_UserProfile_n31(this._uploadFile, this._downloadFile, arg0));
             return result;
         }
     }
@@ -561,17 +576,17 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async uploadDrawing(arg0: string): Promise<Id> {
+    async uploadDrawing(arg0: string, arg1: ExternalBlob): Promise<Id> {
         if (this.processError) {
             try {
-                const result = await this.actor.uploadDrawing(arg0);
+                const result = await this.actor.uploadDrawing(arg0, await to_candid_ExternalBlob_n35(this._uploadFile, this._downloadFile, arg1));
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.uploadDrawing(arg0);
+            const result = await this.actor.uploadDrawing(arg0, await to_candid_ExternalBlob_n35(this._uploadFile, this._downloadFile, arg1));
             return result;
         }
     }
@@ -584,6 +599,12 @@ function from_candid_BillOfMaterials_n15(_uploadFile: (file: ExternalBlob) => Pr
 }
 function from_candid_DepartmentRole_n23(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _DepartmentRole): DepartmentRole {
     return from_candid_variant_n24(_uploadFile, _downloadFile, value);
+}
+async function from_candid_Drawing_n28(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Drawing): Promise<Drawing> {
+    return await from_candid_record_n29(_uploadFile, _downloadFile, value);
+}
+async function from_candid_ExternalBlob_n30(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _ExternalBlob): Promise<ExternalBlob> {
+    return await _downloadFile(value);
 }
 function from_candid_UserProfile_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _UserProfile): UserProfile {
     return from_candid_record_n21(_uploadFile, _downloadFile, value);
@@ -693,6 +714,33 @@ function from_candid_record_n21(_uploadFile: (file: ExternalBlob) => Promise<Uin
         department: record_opt_to_undefined(from_candid_opt_n22(_uploadFile, _downloadFile, value.department))
     };
 }
+async function from_candid_record_n29(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: _Id;
+    status: string;
+    file: _ExternalBlob;
+    version: bigint;
+    salesOrderNumber: string;
+    uploadedAt: _Time;
+    uploadedBy: Principal;
+}): Promise<{
+    id: Id;
+    status: string;
+    file: ExternalBlob;
+    version: bigint;
+    salesOrderNumber: string;
+    uploadedAt: Time;
+    uploadedBy: Principal;
+}> {
+    return {
+        id: value.id,
+        status: value.status,
+        file: await from_candid_ExternalBlob_n30(_uploadFile, _downloadFile, value.file),
+        version: value.version,
+        salesOrderNumber: value.salesOrderNumber,
+        uploadedAt: value.uploadedAt,
+        uploadedBy: value.uploadedBy
+    };
+}
 function from_candid_record_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     success: [] | [boolean];
     topped_up_amount: [] | [bigint];
@@ -735,11 +783,17 @@ function from_candid_vec_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
 function from_candid_vec_n14(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_BillOfMaterials>): Array<BillOfMaterials> {
     return value.map((x)=>from_candid_BillOfMaterials_n15(_uploadFile, _downloadFile, x));
 }
-function to_candid_DepartmentRole_n29(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: DepartmentRole): _DepartmentRole {
-    return to_candid_variant_n30(_uploadFile, _downloadFile, value);
+async function from_candid_vec_n27(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Drawing>): Promise<Array<Drawing>> {
+    return await Promise.all(value.map(async (x)=>await from_candid_Drawing_n28(_uploadFile, _downloadFile, x)));
 }
-function to_candid_UserProfile_n27(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserProfile): _UserProfile {
-    return to_candid_record_n28(_uploadFile, _downloadFile, value);
+function to_candid_DepartmentRole_n33(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: DepartmentRole): _DepartmentRole {
+    return to_candid_variant_n34(_uploadFile, _downloadFile, value);
+}
+async function to_candid_ExternalBlob_n35(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: ExternalBlob): Promise<_ExternalBlob> {
+    return await _uploadFile(value);
+}
+function to_candid_UserProfile_n31(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserProfile): _UserProfile {
+    return to_candid_record_n32(_uploadFile, _downloadFile, value);
 }
 function to_candid_UserRole_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: UserRole): _UserRole {
     return to_candid_variant_n9(_uploadFile, _downloadFile, value);
@@ -750,18 +804,6 @@ function to_candid__CaffeineStorageRefillInformation_n2(_uploadFile: (file: Exte
 function to_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _CaffeineStorageRefillInformation | null): [] | [__CaffeineStorageRefillInformation] {
     return value === null ? candid_none() : candid_some(to_candid__CaffeineStorageRefillInformation_n2(_uploadFile, _downloadFile, value));
 }
-function to_candid_record_n28(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
-    name: string;
-    department?: DepartmentRole;
-}): {
-    name: string;
-    department: [] | [_DepartmentRole];
-} {
-    return {
-        name: value.name,
-        department: value.department ? candid_some(to_candid_DepartmentRole_n29(_uploadFile, _downloadFile, value.department)) : candid_none()
-    };
-}
 function to_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     proposed_top_up_amount?: bigint;
 }): {
@@ -771,7 +813,19 @@ function to_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
         proposed_top_up_amount: value.proposed_top_up_amount ? candid_some(value.proposed_top_up_amount) : candid_none()
     };
 }
-function to_candid_variant_n30(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: DepartmentRole): {
+function to_candid_record_n32(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    name: string;
+    department?: DepartmentRole;
+}): {
+    name: string;
+    department: [] | [_DepartmentRole];
+} {
+    return {
+        name: value.name,
+        department: value.department ? candid_some(to_candid_DepartmentRole_n33(_uploadFile, _downloadFile, value.department)) : candid_none()
+    };
+}
+function to_candid_variant_n34(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: DepartmentRole): {
     Sales: null;
 } | {
     Store: null;

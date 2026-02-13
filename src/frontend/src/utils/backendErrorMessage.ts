@@ -1,6 +1,6 @@
 /**
  * Converts backend errors (traps, rejections) into user-friendly English messages.
- * Handles authorization, validation, and maker-checker violations.
+ * Handles authorization, validation, maker-checker violations, and blob upload errors.
  */
 export function getBackendErrorMessage(error: unknown): string {
   if (!error) return 'An unknown error occurred';
@@ -35,6 +35,17 @@ export function getBackendErrorMessage(error: unknown): string {
     return 'You cannot approve your own submission (Maker-Checker policy).';
   }
 
+  // BOM status errors
+  if (errorString.includes('must be in') && errorString.includes('status')) {
+    if (errorString.includes('Created')) {
+      return 'This BOM must be in "Created" status to submit.';
+    }
+    if (errorString.includes('Submitted')) {
+      return 'This BOM must be in "Submitted" status to approve.';
+    }
+    return 'This action cannot be performed due to the current BOM status.';
+  }
+
   // Validation errors
   if (errorString.includes('not found')) {
     return 'The requested item was not found.';
@@ -44,6 +55,11 @@ export function getBackendErrorMessage(error: unknown): string {
   }
   if (errorString.includes('at least one')) {
     return 'At least one item is required.';
+  }
+
+  // Blob upload errors
+  if (errorString.includes('upload') || errorString.includes('blob') || errorString.includes('file')) {
+    return 'File upload failed. Please check your file and try again.';
   }
 
   // Generic fallback

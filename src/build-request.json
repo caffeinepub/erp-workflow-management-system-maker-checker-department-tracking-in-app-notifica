@@ -1,53 +1,80 @@
 {
   "kind": "build_request",
-  "title": "Remove Client/Customer Name from Sales Order screens",
+  "title": "Fix export/print across modules and enable Drawing file uploads; address BOM module not working",
   "priority": "normal",
   "requirements": [
     {
-      "id": "REQ-21",
-      "text": "Remove the Client/Customer Name field from the Sales Order Create screen and update form validation/submission so a Sales Order can be created without the user entering any client/customer name.",
+      "id": "REQ-23",
+      "text": "Make Print / Export to PDF / Export to Excel work across all modules where these actions are shown (including all Reporting screens), so users can successfully print or download non-empty PDF and Excel files that reflect the currently displayed table/data.",
       "target": "frontend",
       "source": {
         "messageIds": [
-          "msg-6"
+          "msg-8"
         ],
         "quotes": [
-          "iN sALES oEDRT CLIENT NAME SHOULD BE NOT THERE"
+          "Print And Export To PDF And Excel Is Not Working For All Modules"
         ]
       },
       "acceptanceCriteria": [
-        "On /sales/create, the form no longer renders a field labeled \"Customer Name\" (or \"Client Name\").",
-        "Submitting a new Sales Order no longer blocks on customer/client name validation (no \"Customer name is required\" error).",
-        "Sales Order creation still succeeds via the existing React Query mutation hook (useCreateSalesOrder) and redirects back to /sales on success.",
-        "All user-facing validation/error text related to this change remains in English."
+        "On each applicable module/report screen, clicking Print opens the browser print dialog with a readable print layout (headers + table content).",
+        "On each applicable module/report screen, clicking Export PDF downloads a PDF file (non-empty) containing the same rows/columns currently displayed in the UI.",
+        "On each applicable module/report screen, clicking Export Excel downloads an .xlsx file (non-empty) containing the same rows/columns currently displayed in the UI.",
+        "If a screen currently has placeholder/empty report content (e.g., report pages showing only placeholder text), the UI must clearly show a user-facing message explaining that there is no data to export yet, instead of silently producing an empty/invalid file.",
+        "Export/print failures must show a clear English error message in the UI (not only console logs)."
       ]
     },
     {
-      "id": "REQ-22",
-      "text": "Remove the Client/Customer Name display from Sales Order list and detail views so client/customer name is not shown anywhere in the Sales module UI.",
-      "target": "frontend",
+      "id": "REQ-24",
+      "text": "Fix the Drawing module so users can upload an external drawing file from their device (not a dummy upload), store it, and associate it with the correct Sales Order number, enforcing Drawing department RBAC.",
+      "target": "both",
       "source": {
         "messageIds": [
-          "msg-6"
+          "msg-11"
         ],
         "quotes": [
-          "iN sALES oEDRT CLIENT NAME SHOULD BE NOT THERE"
+          "the system is not allowing you to upload the drawing file at all"
         ]
       },
       "acceptanceCriteria": [
-        "On /sales (Sales Orders dashboard), the table no longer includes a \"Customer\" (or \"Client\") column and no customer/client name values are displayed in the list rows.",
-        "On /sales/$id (Sales Order detail), the \"Customer Name\" (or \"Client Name\") row/value is not displayed in the Order Information section.",
-        "No other Sales Order fields (SO number, status, created at/by, line items) are removed or broken by this change."
+        "In the Drawing screen for a Sales Order (Drawings for SO #...), clicking “Upload Drawing” prompts the user to select a local file (with a visible filename before/after upload).",
+        "After a successful upload, the drawings list refreshes automatically and shows a new drawing record for that Sales Order (including version, status, uploaded by, uploaded at).",
+        "Non-Drawing users cannot upload a drawing; attempting to do so results in a clear English error message.",
+        "Uploaded drawing content is actually persisted (not stored as \"DUMMY\"), and the drawing record references the stored file via a real URL or retrievable reference.",
+        "The “View” action for a drawing either downloads the uploaded file or opens it in a new tab when the browser supports it."
+      ]
+    },
+    {
+      "id": "REQ-25",
+      "text": "Fix the BOM module being “not working” by ensuring BOM pages and actions use real persisted BOM data and provide working create/view/submit/approve flows (including maker-checker constraints), with clear user-facing errors when an action is blocked.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-7"
+        ],
+        "quotes": [
+          "BOM Is Not Working"
+        ]
+      },
+      "acceptanceCriteria": [
+        "BOM Dashboard shows real BOM records from the backend when they exist; if none exist, it clearly indicates there are no BOMs yet.",
+        "BOM Detail page displays real BOM details for the selected BOM id instead of placeholder text.",
+        "BOM submit and approve actions succeed when the user has permission and the record is in the correct state; otherwise the UI displays a clear English error message explaining what is wrong (e.g., unauthorized, maker-checker violation, record not found).",
+        "Backend does not create placeholder BOM values like salesOrderNumber = \"DUMMY\" for real workflows; BOM records should retain meaningful values required by the UI.",
+        "Any backend traps triggered by BOM actions are surfaced in the UI (not silent failures)."
       ]
     }
   ],
   "constraints": [
-    "Do not edit any files under frontend/src/components/ui (read-only UI components).",
-    "Keep all user-facing text in English."
+    "Backend must remain a single Motoko actor with all logic in backend/main.mo.",
+    "Do not edit frontend immutable paths: frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, frontend/src/components/ui.",
+    "Use English for all user-facing text.",
+    "Do not add third-party auth providers; only Internet Identity is supported."
   ],
   "nonGoals": [
-    "Changing backend data models or removing customerName from the backend API.",
-    "Adding new Sales Order fields or redesigning the Sales module flow beyond removing client/customer name from the UI."
+    "Adding new modules beyond Sales, Drawing, BOM, Store, Purchase, Production.",
+    "Implementing email-based notifications.",
+    "Introducing external databases or non-Motoko backend services.",
+    "Redesigning the overall navigation/IA beyond what is required to fix export/upload/BOM functionality."
   ],
   "imageRequirements": {
     "required": [],

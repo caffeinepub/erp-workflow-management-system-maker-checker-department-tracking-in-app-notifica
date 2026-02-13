@@ -7,13 +7,13 @@ import Time "mo:core/Time";
 import Principal "mo:core/Principal";
 import Runtime "mo:core/Runtime";
 import Storage "blob-storage/Storage";
+import Migration "migration";
 import Authorization "authorization/access-control";
 import MixinAuthorization "authorization/MixinAuthorization";
 import MixinStorage "blob-storage/Mixin";
 
-
 // Add with clause to provide data migration from old to new version
-
+(with migration = Migration.run)
 actor {
   include MixinStorage();
 
@@ -95,7 +95,7 @@ actor {
   public type Drawing = {
     id : Id;
     salesOrderNumber : Text;
-    fileUrl : Text;
+    file : Storage.ExternalBlob;
     version : Nat;
     status : Text;
     uploadedBy : Principal;
@@ -280,50 +280,86 @@ actor {
     salesOrdersStore.values().toArray();
   };
 
-  public shared ({ caller }) func submitBillOfMaterials(itemId : Id) : async () {
+  //// Bill of Materials (BOM) CRUD and Approval
+
+  public shared ({ caller }) func createBillOfMaterials(bomNumber : Text, salesOrderNumber : Text) : async Id {
     if (not (hasDepartmentRole(caller, #Production) or hasDepartmentRole(caller, #Drawing))) {
-      Runtime.trap("Unauthorized: Only Production or Drawing department can submit BOM");
+      Runtime.trap("Unauthorized: Only Production or Drawing department can create BOMs");
     };
 
-    let billOfMaterials = {
-      id = itemId;
-      bomNumber = itemId.toText();
-      salesOrderNumber = "DUMMY";
+    // Check for unique BOM number
+    let existingBOM = billOfMaterialsStore.values().find(
+      func(bom) { bom.bomNumber == bomNumber }
+    );
+    switch (existingBOM) {
+      case (?_) {
+        Runtime.trap("BOM number already exists. Please choose a unique BOM number.");
+      };
+      case (null) { /* continue */ };
+    };
+
+    let newId = generateId();
+    let newBOM : BillOfMaterials = {
+      id = newId;
+      bomNumber;
+      salesOrderNumber;
       createdBy = caller;
       createdAt = Time.now();
       updatedBy = null;
       updatedAt = null;
       approvedBy = null;
       approvedAt = null;
-      status = "Submitted";
+      status = "Created";
       totalCost = 0;
     };
 
-    billOfMaterialsStore.add(itemId, billOfMaterials);
+    billOfMaterialsStore.add(newId, newBOM);
+    createAuditLog(caller, "BOM", newId, "CREATE", ?("BOM created with number: " # bomNumber));
+    newId;
+  };
 
-    let logId = generateId();
-    let auditLog : AuditLogRecord = {
-      id = logId;
-      timestamp = Time.now();
-      actorPrincipal = caller;
-      entityType = "BOM";
-      entityId = itemId;
-      action = "SUBMIT";
-      changes = ?("BOM submitted for approval");
+  public query ({ caller }) func getBillOfMaterials() : async [BillOfMaterials] {
+    if (not (hasDepartmentRole(caller, #Production) or hasDepartmentRole(caller, #Store) or hasDepartmentRole(caller, #Purchase))) {
+      Runtime.trap("Unauthorized: Only Production, Store, or Purchase departments can view BOMs");
     };
 
-    auditLogsStore.add(logId, auditLog);
+    billOfMaterialsStore.values().toArray();
+  };
+
+  public shared ({ caller }) func submitBillOfMaterials(itemId : Id) : async () {
+    if (not (hasDepartmentRole(caller, #Production) or hasDepartmentRole(caller, #Drawing))) {
+      Runtime.trap("Unauthorized: Only Production or Drawing department can submit BOMs");
+    };
+
+    switch (billOfMaterialsStore.get(itemId)) {
+      case (?bom) {
+        if (bom.createdBy == caller and bom.status == "Created") {
+          let updatedBOM = { bom with status = "Submitted" };
+          billOfMaterialsStore.add(itemId, updatedBOM);
+          createAuditLog(caller, "BOM", itemId, "SUBMIT", ?("BOM submitted for approval"));
+        } else {
+          Runtime.trap("BOM must be in 'Created' status to submit");
+        };
+      };
+      case (null) {
+        Runtime.trap("BOM not found");
+      };
+    };
   };
 
   public shared ({ caller }) func approveBillOfMaterials(itemId : Id) : async () {
     if (not (Authorization.isAdmin(accessControlState, caller) or hasDepartmentRole(caller, #Production))) {
-      Runtime.trap("Unauthorized: Only Admin or Production department can approve BOM");
+      Runtime.trap("Unauthorized: Only Admin or Production department can approve BOMs");
     };
 
     switch (billOfMaterialsStore.get(itemId)) {
       case (?bom) {
         if (bom.createdBy == caller) {
           Runtime.trap("Maker-Checker violation: Cannot approve your own BOM submission");
+        };
+
+        if (bom.status != "Submitted") {
+          Runtime.trap("BOM must be in \"Submitted\" to approve");
         };
 
         let updatedBom = {
@@ -355,12 +391,25 @@ actor {
     };
   };
 
-  public query ({ caller }) func getBillOfMaterials() : async [BillOfMaterials] {
-    if (not (hasDepartmentRole(caller, #Production) or hasDepartmentRole(caller, #Store) or hasDepartmentRole(caller, #Purchase))) {
-      Runtime.trap("Unauthorized: Only Production, Store, or Purchase departments can view BOM");
+  // Helper for creating audit logs
+  func createAuditLog(
+    actorPrincipal : Principal,
+    entityType : Text,
+    entityId : Id,
+    action : Text,
+    changes : ?Text,
+  ) {
+    let logId = generateId();
+    let auditLog : AuditLogRecord = {
+      id = logId;
+      timestamp = Time.now();
+      actorPrincipal;
+      entityType;
+      entityId;
+      action;
+      changes;
     };
-
-    billOfMaterialsStore.values().toArray();
+    auditLogsStore.add(logId, auditLog);
   };
 
   public query ({ caller }) func getAuditLogsByEntity(entityType : Text, entityId : Id) : async [AuditLogRecord] {
@@ -380,16 +429,17 @@ actor {
     filteredArray;
   };
 
-  public shared ({ caller }) func uploadDrawing(salesOrderNumber : Text) : async Id {
+  public shared ({ caller }) func uploadDrawing(salesOrderNumber : Text, file : Storage.ExternalBlob) : async Id {
     if (not hasDepartmentRole(caller, #Drawing)) {
       Runtime.trap("Unauthorized: Only Drawing department can upload drawings");
     };
 
     let newId = generateId();
+
     let drawing : Drawing = {
       id = newId;
       salesOrderNumber;
-      fileUrl = "DUMMY";
+      file;
       version = 1;
       status = "Pending";
       uploadedBy = caller;
@@ -398,17 +448,13 @@ actor {
 
     drawingsStore.add(newId, drawing);
 
-    let auditLog : AuditLogRecord = {
-      id = generateId();
-      timestamp = Time.now();
-      actorPrincipal = caller;
-      entityType = "DRAWING";
-      entityId = newId;
-      action = "UPLOAD";
-      changes = ?("Drawing uploaded for Sales Order: " # salesOrderNumber);
-    };
-
-    auditLogsStore.add(auditLog.id, auditLog);
+    createAuditLog(
+      caller,
+      "DRAWING",
+      newId,
+      "UPLOAD",
+      ?("Drawing uploaded for Sales Order: " # salesOrderNumber),
+    );
 
     newId;
   };

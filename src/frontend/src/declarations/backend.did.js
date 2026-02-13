@@ -66,14 +66,15 @@ export const UserProfile = IDL.Record({
   'name' : IDL.Text,
   'department' : IDL.Opt(DepartmentRole),
 });
+export const ExternalBlob = IDL.Vec(IDL.Nat8);
 export const Drawing = IDL.Record({
   'id' : Id,
   'status' : IDL.Text,
+  'file' : ExternalBlob,
   'version' : IDL.Nat,
   'salesOrderNumber' : IDL.Text,
   'uploadedAt' : Time,
   'uploadedBy' : IDL.Principal,
-  'fileUrl' : IDL.Text,
 });
 export const Notification = IDL.Record({
   'id' : Id,
@@ -131,6 +132,7 @@ export const idlService = IDL.Service({
   'addStockItem' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
   'approveBillOfMaterials' : IDL.Func([Id], [], []),
   'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
+  'createBillOfMaterials' : IDL.Func([IDL.Text, IDL.Text], [Id], []),
   'createSalesOrder' : IDL.Func(
       [IDL.Text, IDL.Text, IDL.Vec(SalesOrderLineItem)],
       [Id],
@@ -158,7 +160,7 @@ export const idlService = IDL.Service({
   'postNotification' : IDL.Func([IDL.Principal, IDL.Text], [], []),
   'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
   'submitBillOfMaterials' : IDL.Func([Id], [], []),
-  'uploadDrawing' : IDL.Func([IDL.Text], [Id], []),
+  'uploadDrawing' : IDL.Func([IDL.Text, ExternalBlob], [Id], []),
 });
 
 export const idlInitArgs = [];
@@ -222,14 +224,15 @@ export const idlFactory = ({ IDL }) => {
     'name' : IDL.Text,
     'department' : IDL.Opt(DepartmentRole),
   });
+  const ExternalBlob = IDL.Vec(IDL.Nat8);
   const Drawing = IDL.Record({
     'id' : Id,
     'status' : IDL.Text,
+    'file' : ExternalBlob,
     'version' : IDL.Nat,
     'salesOrderNumber' : IDL.Text,
     'uploadedAt' : Time,
     'uploadedBy' : IDL.Principal,
-    'fileUrl' : IDL.Text,
   });
   const Notification = IDL.Record({
     'id' : Id,
@@ -287,6 +290,7 @@ export const idlFactory = ({ IDL }) => {
     'addStockItem' : IDL.Func([IDL.Text, IDL.Nat, IDL.Text], [], []),
     'approveBillOfMaterials' : IDL.Func([Id], [], []),
     'assignCallerUserRole' : IDL.Func([IDL.Principal, UserRole], [], []),
+    'createBillOfMaterials' : IDL.Func([IDL.Text, IDL.Text], [Id], []),
     'createSalesOrder' : IDL.Func(
         [IDL.Text, IDL.Text, IDL.Vec(SalesOrderLineItem)],
         [Id],
@@ -314,7 +318,7 @@ export const idlFactory = ({ IDL }) => {
     'postNotification' : IDL.Func([IDL.Principal, IDL.Text], [], []),
     'saveCallerUserProfile' : IDL.Func([UserProfile], [], []),
     'submitBillOfMaterials' : IDL.Func([Id], [], []),
-    'uploadDrawing' : IDL.Func([IDL.Text], [Id], []),
+    'uploadDrawing' : IDL.Func([IDL.Text, ExternalBlob], [Id], []),
   });
 };
 

@@ -3,66 +3,104 @@
 @tailwind utilities;
 
 @layer base {
-    :root {
-        --radius: 0.5rem;
-        --background: 0.98 0 0;
-        --foreground: 0.15 0 0;
-        --card: 1 0 0;
-        --card-foreground: 0.15 0 0;
-        --popover: 1 0 0;
-        --popover-foreground: 0.15 0 0;
-        --primary: 0.45 0.15 160;
-        --primary-foreground: 0.98 0 0;
-        --secondary: 0.92 0 0;
-        --secondary-foreground: 0.15 0 0;
-        --muted: 0.94 0 0;
-        --muted-foreground: 0.50 0 0;
-        --accent: 0.94 0 0;
-        --accent-foreground: 0.15 0 0;
-        --destructive: 0.55 0.22 25;
-        --destructive-foreground: 0.98 0 0;
-        --border: 0.88 0 0;
-        --input: 0.88 0 0;
-        --ring: 0.45 0.15 160;
-        --chart-1: 0.60 0.18 160;
-        --chart-2: 0.55 0.20 120;
-        --chart-3: 0.50 0.15 200;
-        --chart-4: 0.65 0.16 80;
-        --chart-5: 0.58 0.19 40;
-    }
+  :root {
+    --background: oklch(98% 0.01 180);
+    --foreground: oklch(20% 0.02 240);
+    --card: oklch(100% 0 0);
+    --card-foreground: oklch(20% 0.02 240);
+    --popover: oklch(100% 0 0);
+    --popover-foreground: oklch(20% 0.02 240);
+    --primary: oklch(55% 0.18 195);
+    --primary-foreground: oklch(98% 0.01 195);
+    --secondary: oklch(92% 0.02 195);
+    --secondary-foreground: oklch(25% 0.02 195);
+    --muted: oklch(94% 0.01 195);
+    --muted-foreground: oklch(50% 0.02 195);
+    --accent: oklch(92% 0.02 195);
+    --accent-foreground: oklch(25% 0.02 195);
+    --destructive: oklch(55% 0.22 25);
+    --destructive-foreground: oklch(98% 0.01 25);
+    --success: oklch(60% 0.15 145);
+    --success-foreground: oklch(98% 0.01 145);
+    --warning: oklch(70% 0.15 75);
+    --warning-foreground: oklch(20% 0.02 75);
+    --border: oklch(88% 0.01 195);
+    --input: oklch(88% 0.01 195);
+    --ring: oklch(55% 0.18 195);
+    --radius: 0.5rem;
+  }
 
-    .dark {
-        --background: 0.12 0 0;
-        --foreground: 0.95 0 0;
-        --card: 0.16 0 0;
-        --card-foreground: 0.95 0 0;
-        --popover: 0.18 0 0;
-        --popover-foreground: 0.95 0 0;
-        --primary: 0.60 0.18 160;
-        --primary-foreground: 0.12 0 0;
-        --secondary: 0.22 0 0;
-        --secondary-foreground: 0.95 0 0;
-        --muted: 0.22 0 0;
-        --muted-foreground: 0.65 0 0;
-        --accent: 0.26 0 0;
-        --accent-foreground: 0.95 0 0;
-        --destructive: 0.60 0.20 25;
-        --destructive-foreground: 0.12 0 0;
-        --border: 0.26 0 0;
-        --input: 0.26 0 0;
-        --ring: 0.60 0.18 160;
-        --chart-1: 0.65 0.20 160;
-        --chart-2: 0.60 0.22 120;
-        --chart-3: 0.55 0.18 200;
-        --chart-4: 0.70 0.18 80;
-        --chart-5: 0.63 0.21 40;
-    }
+  .dark {
+    --background: oklch(18% 0.02 240);
+    --foreground: oklch(95% 0.01 180);
+    --card: oklch(20% 0.02 240);
+    --card-foreground: oklch(95% 0.01 180);
+    --popover: oklch(20% 0.02 240);
+    --popover-foreground: oklch(95% 0.01 180);
+    --primary: oklch(60% 0.18 195);
+    --primary-foreground: oklch(18% 0.02 195);
+    --secondary: oklch(28% 0.02 195);
+    --secondary-foreground: oklch(95% 0.01 195);
+    --muted: oklch(28% 0.02 195);
+    --muted-foreground: oklch(65% 0.02 195);
+    --accent: oklch(28% 0.02 195);
+    --accent-foreground: oklch(95% 0.01 195);
+    --destructive: oklch(55% 0.22 25);
+    --destructive-foreground: oklch(98% 0.01 25);
+    --success: oklch(60% 0.15 145);
+    --success-foreground: oklch(98% 0.01 145);
+    --warning: oklch(70% 0.15 75);
+    --warning-foreground: oklch(20% 0.02 75);
+    --border: oklch(28% 0.02 195);
+    --input: oklch(28% 0.02 195);
+    --ring: oklch(60% 0.18 195);
+  }
+}
 
-    * {
-        @apply border-border;
-    }
-    body {
-        @apply bg-background text-foreground;
-        font-feature-settings: "rlig" 1, "calt" 1;
-    }
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* Print styles */
+@media print {
+  /* Hide navigation, buttons, and non-content elements */
+  header,
+  nav,
+  button,
+  .no-print,
+  [role="navigation"],
+  [role="banner"] {
+    display: none !important;
+  }
+
+  /* Ensure tables and content are visible */
+  table {
+    page-break-inside: auto;
+  }
+
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  /* Adjust colors for print */
+  body {
+    background: white;
+    color: black;
+  }
+
+  /* Remove shadows and borders that don't print well */
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
 }

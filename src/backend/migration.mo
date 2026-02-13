@@ -1,57 +1,55 @@
 import Map "mo:core/Map";
 import Nat "mo:core/Nat";
-import Runtime "mo:core/Runtime";
+import Principal "mo:core/Principal";
+import Time "mo:core/Time";
+import Storage "blob-storage/Storage";
 
 module {
-  type OldId = Nat;
-  type NewId = Nat;
+  type ActorId = Nat;
 
-  type OldSalesOrder = {
-    id : OldId;
+  type OldDrawing = {
+    id : Nat;
     salesOrderNumber : Text;
-    customerName : Text;
-    createdBy : Principal;
-    createdAt : Int;
+    fileUrl : Text;
+    version : Nat;
     status : Text;
-    // No lineItems field in old version
+    uploadedBy : Principal;
+    uploadedAt : Time.Time;
   };
 
-  type NewSalesOrder = {
-    id : NewId;
+  type NewDrawing = {
+    id : Nat;
     salesOrderNumber : Text;
-    customerName : Text;
-    createdBy : Principal;
-    createdAt : Int;
+    file : Storage.ExternalBlob;
+    version : Nat;
     status : Text;
-    lineItems : [NewSalesOrderLineItem];
-  };
-
-  type NewSalesOrderLineItem = {
-    itemId : Text;
-    description : Text;
-    quantity : Nat;
-    price : Nat;
+    uploadedBy : Principal;
+    uploadedAt : Time.Time;
   };
 
   type OldActor = {
-    salesOrdersStore : Map.Map<OldId, OldSalesOrder>;
-    // Other fields...
+    drawingsStore : Map.Map<ActorId, OldDrawing>;
   };
 
   type NewActor = {
-    salesOrdersStore : Map.Map<NewId, NewSalesOrder>;
-    // Other fields...
+    drawingsStore : Map.Map<ActorId, NewDrawing>;
   };
 
   public func run(old : OldActor) : NewActor {
-    let newSalesOrders = old.salesOrdersStore.map<OldId, OldSalesOrder, NewSalesOrder>(
-      func(_oldId, oldOrder) {
+    // Add explicit type parameter to map call
+    let newDrawingStore = old.drawingsStore.map<ActorId, OldDrawing, NewDrawing>(
+      func(_id, oldDrawing) {
         {
-          oldOrder with
-          lineItems = []; // Initialize with empty line items during migration
+          id = oldDrawing.id;
+          salesOrderNumber = oldDrawing.salesOrderNumber;
+          file = "MISSING"; // reference lost during migration.
+          version = oldDrawing.version;
+          status = oldDrawing.status;
+          uploadedBy = oldDrawing.uploadedBy;
+          uploadedAt = oldDrawing.uploadedAt;
         };
       }
     );
-    { old with salesOrdersStore = newSalesOrders };
+    { drawingsStore = newDrawingStore };
   };
 };

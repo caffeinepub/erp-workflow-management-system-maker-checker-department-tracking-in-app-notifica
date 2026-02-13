@@ -13,6 +13,7 @@ import type {
 } from '../backend';
 import { Principal } from '@dfinity/principal';
 import { getBackendErrorMessage } from '../utils/backendErrorMessage';
+import { ExternalBlob } from '../backend';
 
 export function useGetStockItems() {
   const { actor, isFetching } = useActor();
@@ -58,6 +59,21 @@ export function useGetBillOfMaterials() {
   });
 }
 
+export function useCreateBillOfMaterials() {
+  const { actor } = useActor();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ bomNumber, salesOrderNumber }: { bomNumber: string; salesOrderNumber: string }) => {
+      if (!actor) throw new Error('Actor not available');
+      return actor.createBillOfMaterials(bomNumber, salesOrderNumber);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['billOfMaterials'] });
+    },
+  });
+}
+
 export function useSubmitBillOfMaterials() {
   const { actor } = useActor();
   const queryClient = useQueryClient();
@@ -69,9 +85,6 @@ export function useSubmitBillOfMaterials() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['billOfMaterials'] });
-    },
-    onError: (error) => {
-      console.error('Submit BOM error:', getBackendErrorMessage(error));
     },
   });
 }
@@ -87,9 +100,6 @@ export function useApproveBillOfMaterials() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['billOfMaterials'] });
-    },
-    onError: (error) => {
-      console.error('Approve BOM error:', getBackendErrorMessage(error));
     },
   });
 }
@@ -112,15 +122,12 @@ export function useUploadDrawing() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (salesOrderNumber: string) => {
+    mutationFn: async ({ salesOrderNumber, file }: { salesOrderNumber: string; file: ExternalBlob }) => {
       if (!actor) throw new Error('Actor not available');
-      return actor.uploadDrawing(salesOrderNumber);
+      return actor.uploadDrawing(salesOrderNumber, file);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['drawings'] });
-    },
-    onError: (error) => {
-      console.error('Upload drawing error:', getBackendErrorMessage(error));
     },
   });
 }
